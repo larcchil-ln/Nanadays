@@ -60,7 +60,8 @@ object NanaRoutes {
     const val TASK_DETAIL = "task_detail/{taskId}"
     const val TASK_EDITOR = "task_editor?taskId={taskId}&dueEpoch={dueEpoch}"
     const val JOURNAL_EDITOR = "journal_editor?journalId={journalId}"
-    const val NOTE_EDITOR = "note_editor?noteId={noteId}"
+    const val NOTE_TEMPLATES = "note_templates"
+    const val NOTE_EDITOR = "note_editor?noteId={noteId}&templateId={templateId}"
     const val HABIT_EDITOR = "habit_editor?habitId={habitId}"
     const val HABIT_DETAIL = "habit_detail/{habitId}"
     const val GOAL_EDITOR = "goal_editor?goalId={goalId}"
@@ -71,7 +72,8 @@ object NanaRoutes {
         "task_editor?taskId=$taskId&dueEpoch=$dueEpoch"
 
     fun journalEditor(journalId: Long = -1L) = "journal_editor?journalId=$journalId"
-    fun noteEditor(noteId: Long = -1L) = "note_editor?noteId=$noteId"
+    fun noteEditor(noteId: Long = -1L, templateId: String = "none") =
+        "note_editor?noteId=$noteId&templateId=$templateId"
     fun habitEditor(habitId: Long = -1L) = "habit_editor?habitId=$habitId"
     fun habitDetail(habitId: Long) = "habit_detail/$habitId"
     fun goalEditor(goalId: Long = -1L) = "goal_editor?goalId=$goalId"
@@ -272,7 +274,7 @@ fun NanaDayApp(
                                         onQuickAddTask = {
                                             navController.navigate(NanaRoutes.taskEditor(dueEpoch = DateUtils.todayEpochDay()))
                                         },
-                                        onQuickAddNote = { navController.navigate(NanaRoutes.noteEditor()) },
+                                        onQuickAddNote = { navController.navigate(NanaRoutes.NOTE_TEMPLATES) },
                                         onOpenFocusTimer = { task ->
                                             focusTargetTask = task
                                             showFocusSheet = true
@@ -394,7 +396,7 @@ fun NanaDayApp(
                                     NotesScreen(
                                         notes = state.notes,
                                         lang = prefs.languageCode,
-                                        onCreateNote = { navController.navigate(NanaRoutes.noteEditor()) },
+                                        onCreateNote = { navController.navigate(NanaRoutes.NOTE_TEMPLATES) },
                                         onOpenNote = { n -> navController.navigate(NanaRoutes.noteEditor(n.id)) },
                                         onTogglePin = { n -> viewModel.saveNote(n.copy(isPinned = !n.isPinned)) },
                                         onToggleFavorite = viewModel::toggleNoteFavorite,
@@ -544,16 +546,35 @@ fun NanaDayApp(
                                     )
                                 }
 
+                                composable(NanaRoutes.NOTE_TEMPLATES) {
+                                    NoteTemplateGalleryScreen(
+                                        onPickTemplate = { id ->
+                                            navController.navigate(NanaRoutes.noteEditor(templateId = id)) {
+                                                popUpTo(NanaRoutes.NOTE_TEMPLATES) { inclusive = true }
+                                            }
+                                        },
+                                        onBlank = {
+                                            navController.navigate(NanaRoutes.noteEditor()) {
+                                                popUpTo(NanaRoutes.NOTE_TEMPLATES) { inclusive = true }
+                                            }
+                                        },
+                                        onBack = { navController.popBackStack() }
+                                    )
+                                }
+
                                 composable(
                                     route = NanaRoutes.NOTE_EDITOR,
                                     arguments = listOf(
-                                        navArgument("noteId") { type = NavType.LongType; defaultValue = -1L }
+                                        navArgument("noteId") { type = NavType.LongType; defaultValue = -1L },
+                                        navArgument("templateId") { type = NavType.StringType; defaultValue = "none" }
                                     )
                                 ) { backStack ->
                                     val noteId = backStack.arguments?.getLong("noteId") ?: -1L
+                                    val templateId = backStack.arguments?.getString("templateId") ?: "none"
                                     val existing = state.notes.find { it.id == noteId }
                                     NoteEditorScreen(
                                         existingNote = existing,
+                                        template = if (noteId == -1L) NoteTemplates.find(templateId) else null,
                                         lang = prefs.languageCode,
                                         onAutosaveNote = viewModel::saveNoteAndReturnId,
                                         onDeleteNote = viewModel::deleteNote,
@@ -657,7 +678,7 @@ fun NanaDayApp(
                     },
                     onCreateNote = {
                         showCreateSheet = false
-                        navController.navigate(NanaRoutes.noteEditor())
+                        navController.navigate(NanaRoutes.NOTE_TEMPLATES)
                     },
                     onCreateGoal = {
                         showCreateSheet = false
