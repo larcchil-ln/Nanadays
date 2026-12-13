@@ -30,7 +30,8 @@ data class UserPreferences(
     val showDecorations: Boolean = true,
     val focusedMinutesTotal: Int = 0,
     val focusedMinutesToday: Int = 0,
-    val focusedEpochDay: Long = 0L
+    val focusedEpochDay: Long = 0L,
+    val textScale: String = "NORMAL" // NORMAL, LARGE, XLARGE
 )
 
 class PreferencesManager(private val context: Context) {
@@ -49,6 +50,7 @@ class PreferencesManager(private val context: Context) {
         val FOCUSED_TOTAL = intPreferencesKey("focused_minutes_total")
         val FOCUSED_TODAY = intPreferencesKey("focused_minutes_today")
         val FOCUSED_DAY = longPreferencesKey("focused_epoch_day")
+        val TEXT_SCALE = stringPreferencesKey("text_scale")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -68,7 +70,8 @@ class PreferencesManager(private val context: Context) {
             showDecorations = prefs[Keys.SHOW_DECORATIONS] ?: true,
             focusedMinutesTotal = prefs[Keys.FOCUSED_TOTAL] ?: 0,
             focusedMinutesToday = if (storedDay == today) (prefs[Keys.FOCUSED_TODAY] ?: 0) else 0,
-            focusedEpochDay = storedDay
+            focusedEpochDay = storedDay,
+            textScale = prefs[Keys.TEXT_SCALE] ?: "NORMAL"
         )
     }
 
@@ -117,6 +120,11 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun updateDailyTarget(target: Int) {
         context.dataStore.edit { it[Keys.DAILY_TARGET] = target.coerceIn(1, 20) }
+    }
+
+    suspend fun updateTextScale(scale: String) {
+        val safe = if (scale == "LARGE" || scale == "XLARGE") scale else "NORMAL"
+        context.dataStore.edit { it[Keys.TEXT_SCALE] = safe }
     }
 
     suspend fun updateShowDecorations(show: Boolean) {
