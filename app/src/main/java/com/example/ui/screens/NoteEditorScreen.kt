@@ -52,6 +52,7 @@ import java.util.UUID
 @Composable
 fun NoteEditorScreen(
     existingNote: NoteEntity?,
+    template: NoteTemplate? = null,
     lang: String,
     onAutosaveNote: suspend (NoteEntity) -> Long,
     onDeleteNote: ((NoteEntity) -> Unit)? = null,
@@ -61,29 +62,29 @@ fun NoteEditorScreen(
     val palette = LocalNanaPalette.current
 
     var currentNoteId by remember(existingNote) { mutableLongStateOf(existingNote?.id ?: 0L) }
-    var title by remember(existingNote) { mutableStateOf(existingNote?.title ?: "") }
+    var title by remember(existingNote) { mutableStateOf(existingNote?.title ?: template?.title(strings.isIndonesian) ?: "") }
     var contentField by remember(existingNote?.id) {
-        val initial = existingNote?.content ?: ""
+        val initial = existingNote?.content ?: template?.content(strings.isIndonesian) ?: ""
         mutableStateOf(TextFieldValue(text = initial, selection = TextRange(initial.length)))
     }
-    var category by remember(existingNote) { mutableStateOf(existingNote?.category ?: "Ideas") }
-    var folder by remember(existingNote) { mutableStateOf(existingNote?.folder ?: "General") }
+    var category by remember(existingNote) { mutableStateOf(existingNote?.category ?: template?.category ?: "Ideas") }
+    var folder by remember(existingNote) { mutableStateOf(existingNote?.folder ?: template?.folder ?: "General") }
     var subfolder by remember(existingNote) { mutableStateOf(existingNote?.subfolder ?: "") }
-    var coverStyle by remember(existingNote) { mutableStateOf(existingNote?.coverStyle ?: "PASTEL_BAND") }
-    var colorKey by remember(existingNote) { mutableStateOf(existingNote?.colorKey ?: "cream") }
+    var coverStyle by remember(existingNote) { mutableStateOf(existingNote?.coverStyle ?: template?.coverStyle ?: "PASTEL_BAND") }
+    var colorKey by remember(existingNote) { mutableStateOf(existingNote?.colorKey ?: template?.colorKey ?: "cream") }
     var isPinned by remember(existingNote) { mutableStateOf(existingNote?.isPinned ?: false) }
     var isFavorite by remember(existingNote) { mutableStateOf(existingNote?.isFavorite ?: false) }
     var isArchived by remember(existingNote) { mutableStateOf(existingNote?.isArchived ?: false) }
-    var layoutMode by remember(existingNote) { mutableStateOf(existingNote?.layoutMode ?: "STANDARD") }
+    var layoutMode by remember(existingNote) { mutableStateOf(existingNote?.layoutMode ?: template?.layoutMode ?: "STANDARD") }
     var isPreviewMode by remember { mutableStateOf(false) }
     var tags by remember(existingNote) {
         mutableStateOf(
-            existingNote?.tags?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+            existingNote?.tags?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: template?.tags ?: emptyList()
         )
     }
     var tagInput by remember { mutableStateOf("") }
     var checklist by remember(existingNote) {
-        mutableStateOf(existingNote?.let { JsonListHelper.parseSubtasks(it.checklistJson) } ?: emptyList())
+        mutableStateOf(existingNote?.let { JsonListHelper.parseSubtasks(it.checklistJson) } ?: template?.buildChecklist(strings.isIndonesian) ?: emptyList())
     }
     var newCheckText by remember { mutableStateOf("") }
     var lastEditedMillis by remember(existingNote) { mutableLongStateOf(existingNote?.updatedAt ?: System.currentTimeMillis()) }
