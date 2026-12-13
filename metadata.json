@@ -1,0 +1,6 @@
+{
+  "name": "NanaDay",
+  "description": "Offline-first aesthetic daily planner, to-do list, calendar, journal, habit tracker, notes, statistics, and theme gallery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
