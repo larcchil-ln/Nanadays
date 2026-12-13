@@ -8,6 +8,12 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+// True hanya kalau keystore release + password-nya benar-benar tersedia.
+val hasReleaseKeystore: Boolean =
+  file(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks").exists() &&
+    !System.getenv("STORE_PASSWORD").isNullOrEmpty() &&
+    !System.getenv("KEY_PASSWORD").isNullOrEmpty()
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -47,12 +53,20 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
-      signingConfig = signingConfigs.getByName("release")
+      // Fallback: kalau keystore/password release belum diset (mis. build pertama di GitHub),
+      // pakai debug key supaya APK tetap berhasil dibuat dan bisa di-install.
+      signingConfig =
+        if (hasReleaseKeystore) signingConfigs.getByName("release")
+        else signingConfigs.getByName("debug")
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
-      signingConfig = signingConfigs.getByName("debugConfig")
+      // Fallback: debug.keystore di-.gitignore, jadi tidak ikut ke GitHub. Kalau file-nya tidak
+      // ada, pakai debug key bawaan AGP (dibuat otomatis) agar build tidak gagal.
+      signingConfig =
+        if (file("${rootDir}/debug.keystore").exists()) signingConfigs.getByName("debugConfig")
+        else signingConfigs.getByName("debug")
     }
   }
   compileOptions {
