@@ -229,6 +229,7 @@ class NanaRepository(
     suspend fun updateLanguage(code: String) = prefs.updateLanguage(code)
     suspend fun updateDailyTarget(target: Int) = prefs.updateDailyTarget(target)
     suspend fun updateShowDecorations(show: Boolean) = prefs.updateShowDecorations(show)
+    suspend fun updateTextScale(scale: String) = prefs.updateTextScale(scale)
 
     // Backup & Restore JSON (v3 backward-compatible with v1 & v2)
     suspend fun exportFullBackupJson(): String {
