@@ -19,9 +19,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -139,12 +141,23 @@ fun NanaDayApp(
         onConsumeDeepLink()
     }
 
+    // Ukuran teks pilihan pengguna (Pengaturan > Ukuran Teks), dikalikan dengan ukuran font sistem.
+    val baseDensity = LocalDensity.current
+    val scaledDensity = remember(baseDensity, prefs.textScale) {
+        val factor = when (prefs.textScale) {
+            "LARGE" -> 1.15f
+            "XLARGE" -> 1.3f
+            else -> 1f
+        }
+        Density(baseDensity.density, (baseDensity.fontScale * factor).coerceAtMost(2f))
+    }
+
     NanaDayTheme(
         themeId = prefs.selectedThemeId,
         customAccentHex = prefs.customAccentHex,
         darkModeSetting = prefs.darkModeSetting
     ) {
-        CompositionLocalProvider(LocalNanaStrings provides strings) {
+        CompositionLocalProvider(LocalNanaStrings provides strings, LocalDensity provides scaledDensity) {
             val palette = LocalNanaPalette.current
 
             fun navigateMainTab(route: String) {
@@ -342,6 +355,7 @@ fun NanaDayApp(
                                         onUpdateDarkMode = viewModel::updateDarkMode,
                                         onUpdateNotifications = viewModel::updateNotifications,
                                         onUpdateLanguage = viewModel::updateLanguage,
+                                        onUpdateTextScale = viewModel::updateTextScale,
                                         onOpenThemeGallery = { navController.navigate(NanaRoutes.THEME_GALLERY) },
                                         onOpenJournal = { navController.navigate(NanaRoutes.JOURNAL) },
                                         onOpenHabits = { navigateMainTab(NanaRoutes.HABITS) },
@@ -786,6 +800,7 @@ private fun NanaBottomBar(
     onNavigateProfile: () -> Unit
 ) {
     val palette = LocalNanaPalette.current
+    val strings = LocalNanaStrings.current
     val style = palette.designStyle
 
     val barShape = when (style) {
@@ -827,14 +842,14 @@ private fun NanaBottomBar(
             BottomNavTab(
                 selected = currentRoute == NanaRoutes.HOME,
                 iconKind = NanaIconKind.HOME,
-                label = "Home",
+                label = strings.t("Home", "Beranda"),
                 tag = "nav_home",
                 onClick = onNavigateHome
             )
             BottomNavTab(
                 selected = currentRoute == NanaRoutes.PLANNER,
                 iconKind = NanaIconKind.PLANNER,
-                label = "Planner",
+                label = strings.t("Planner", "Planner"),
                 tag = "nav_planner",
                 onClick = onNavigatePlanner
             )
@@ -869,14 +884,14 @@ private fun NanaBottomBar(
             BottomNavTab(
                 selected = currentRoute == NanaRoutes.HABITS,
                 iconKind = NanaIconKind.HABITS,
-                label = "Habits",
+                label = strings.t("Habits", "Habit"),
                 tag = "nav_habits",
                 onClick = onNavigateHabits
             )
             BottomNavTab(
                 selected = currentRoute == NanaRoutes.PROFILE,
                 iconKind = NanaIconKind.PROFILE,
-                label = "Profile",
+                label = strings.t("Profile", "Profil"),
                 tag = "nav_profile",
                 onClick = onNavigateProfile
             )

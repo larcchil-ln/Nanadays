@@ -452,6 +452,7 @@ class NanaViewModel(application: Application) : AndroidViewModel(application) {
     fun updateLanguage(code: String) = viewModelScope.launch { repo.updateLanguage(code) }
     fun updateDailyTarget(target: Int) = viewModelScope.launch { repo.updateDailyTarget(target) }
     fun updateShowDecorations(show: Boolean) = viewModelScope.launch { repo.updateShowDecorations(show) }
+    fun updateTextScale(scale: String) = viewModelScope.launch { repo.updateTextScale(scale) }
 
     fun savePickedPhotoToInternal(uri: Uri, prefix: String, onSaved: (String) -> Unit) {
         viewModelScope.launch {
