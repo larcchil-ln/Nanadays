@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -72,6 +73,15 @@ fun JournalEditorScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var validationError by remember { mutableStateOf(false) }
 
+    // Peringatan "belum disimpan": aktif kalau teks sudah diubah dari versi tersimpan.
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+    val hasUnsavedChanges = title != (existingJournal?.title ?: "") ||
+        content != (existingJournal?.content ?: "") ||
+        gratitude != (existingJournal?.gratitude ?: "") ||
+        highlights != (existingJournal?.highlights ?: "") ||
+        reflection != (existingJournal?.reflection ?: "")
+    BackHandler(enabled = hasUnsavedChanges) { showDiscardConfirm = true }
+
     val moods = listOf(
         "😊" to "Happy",
         "🌸" to "Grateful",
@@ -134,8 +144,8 @@ fun JournalEditorScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = "Back")
+                IconButton(onClick = { if (hasUnsavedChanges) showDiscardConfirm = true else onBack() }) {
+                    Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = strings.t("Back", "Kembali"))
                 }
                 Column {
                     Text(
@@ -507,6 +517,40 @@ fun JournalEditorScreen(
             initialMinute = timeMinute,
             onDismiss = { showTimePicker = false },
             onConfirm = { h, m -> timeHour = h; timeMinute = m }
+        )
+    }
+
+    if (showDiscardConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDiscardConfirm = false },
+            title = { Text(strings.t("Unsaved changes", "Perubahan belum disimpan")) },
+            text = {
+                Text(
+                    strings.t(
+                        "Save what you wrote as a draft, or discard it?",
+                        "Simpan tulisanmu sebagai draf, atau buang saja?"
+                    )
+                )
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showDiscardConfirm = false
+                        onBack()
+                    }
+                ) { Text(strings.t("Discard", "Buang"), color = MaterialTheme.colorScheme.error) }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDiscardConfirm = false
+                        if (title.isNotBlank() || content.isNotBlank() || gratitude.isNotBlank()) {
+                            onSave(buildEntity(isDraft = true), true)
+                        }
+                        onBack()
+                    }
+                ) { Text(strings.t("Save Draft", "Simpan Draf")) }
+            }
         )
     }
 

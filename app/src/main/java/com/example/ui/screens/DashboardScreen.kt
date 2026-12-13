@@ -315,7 +315,7 @@ fun DashboardScreen(
                     DashCounterRow(
                         iconKind = NanaIconKind.TASK,
                         tint = palette.tagPink,
-                        text = "$tasksDoneCount ${strings.t("Tasks done", "Task selesai")}",
+                        text = "$tasksDoneCount ${strings.t("Tasks done", "Tugas selesai")}",
                         onClick = { onNavigatePlanner(1) }
                     )
                     DashCounterRow(
@@ -327,13 +327,13 @@ fun DashboardScreen(
                     DashCounterRow(
                         iconKind = NanaIconKind.HABITS,
                         tint = palette.tagSage,
-                        text = "$habitsUnfinished ${strings.t("Habits left", "Habit belum selesai")}",
+                        text = "$habitsUnfinished ${strings.t("Habits left", "Habit tersisa")}",
                         onClick = onNavigateHabits
                     )
                     DashCounterRow(
                         iconKind = NanaIconKind.GOALS,
                         tint = palette.tagLavender,
-                        text = "${activeGoals.size} ${strings.t("Goals active", "Goal dalam proses")}",
+                        text = "${activeGoals.size} ${strings.t("Goals active", "Goal aktif")}",
                         onClick = onNavigateGoals
                     )
                 }
@@ -348,7 +348,7 @@ fun DashboardScreen(
             ) {
                 QuickModuleTile(
                     iconKind = NanaIconKind.JOURNAL,
-                    label = "Journal",
+                    label = strings.t("Journal", "Jurnal"),
                     tint = palette.tagPink,
                     tag = "tile_journal",
                     onClick = onNavigateJournal,
@@ -356,7 +356,7 @@ fun DashboardScreen(
                 )
                 QuickModuleTile(
                     iconKind = NanaIconKind.NOTES,
-                    label = "Notes",
+                    label = strings.t("Notes", "Catatan"),
                     tint = palette.tagCream,
                     tag = "tile_notes",
                     onClick = onNavigateNotes,
@@ -364,7 +364,7 @@ fun DashboardScreen(
                 )
                 QuickModuleTile(
                     iconKind = NanaIconKind.GOALS,
-                    label = "Goals",
+                    label = strings.t("Goals", "Goals"),
                     tint = palette.tagSage,
                     tag = "tile_goals",
                     onClick = onNavigateGoals,
@@ -372,7 +372,7 @@ fun DashboardScreen(
                 )
                 QuickModuleTile(
                     iconKind = NanaIconKind.EXPLORE,
-                    label = "Explore",
+                    label = strings.t("Explore", "Jelajah"),
                     tint = palette.tagLavender,
                     tag = "tile_explore",
                     onClick = onOpenExplore,
@@ -433,10 +433,10 @@ fun DashboardScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Row {
-                        IconButton(onClick = { miniSelectedDay -= 7 }, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = { miniSelectedDay -= 7 }, modifier = Modifier.size(44.dp)) {
                             Icon(Icons.Rounded.ChevronLeft, contentDescription = "Minggu lalu")
                         }
-                        IconButton(onClick = { miniSelectedDay += 7 }, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = { miniSelectedDay += 7 }, modifier = Modifier.size(44.dp)) {
                             Icon(Icons.Rounded.ChevronRight, contentDescription = "Minggu depan")
                         }
                     }
@@ -840,13 +840,13 @@ fun DashboardScreen(
                     ) {
                         NanaSvgIcon(kind = NanaIconKind.ADD, size = 16.dp, tint = palette.onBackground)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Tambah Aktivitas")
+                        Text(strings.t("Add Activity", "Tambah Aktivitas"))
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 if (todayTasks.isEmpty()) {
                     Text(
-                        "Semua tugas hari ini beres! Ketuk Tambah Aktivitas untuk mulai.",
+                        strings.t("All tasks for today are done! Tap Add Activity to start.", "Semua tugas hari ini beres! Ketuk Tambah Aktivitas untuk mulai."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable(onClick = onQuickAddTask)
@@ -925,10 +925,10 @@ private fun DashCounterRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Icon(Icons.Rounded.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

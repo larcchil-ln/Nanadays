@@ -50,6 +50,7 @@ fun ProfileScreen(
     onUpdateDarkMode: (String) -> Unit,
     onUpdateNotifications: (Boolean) -> Unit,
     onUpdateLanguage: (String) -> Unit,
+    onUpdateTextScale: (String) -> Unit = {},
     onOpenThemeGallery: () -> Unit,
     onOpenJournal: () -> Unit,
     onOpenHabits: () -> Unit,
@@ -268,6 +269,30 @@ fun ProfileScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
+
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(strings.t("Text Size", "Ukuran Teks"), style = MaterialTheme.typography.labelLarge)
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        "NORMAL" to strings.t("Normal", "Normal"),
+                        "LARGE" to strings.t("Large", "Besar"),
+                        "XLARGE" to strings.t("Huge", "Ekstra")
+                    ).forEach { (key, lbl) ->
+                        FilterChip(
+                            selected = prefs.textScale == key,
+                            onClick = { onUpdateTextScale(key) },
+                            label = { Text(lbl, maxLines = 1) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    strings.t("Preview: small steps, big dreams", "Contoh: langkah kecil, mimpi besar"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 
