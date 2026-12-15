@@ -33,6 +33,7 @@ import com.example.ui.components.NanaCard
 import com.example.ui.components.NanaDatePickerDialog
 import com.example.ui.components.NanaFieldLabel
 import com.example.ui.components.NanaIconAction
+import com.example.ui.components.NanaPaperNoteField
 import com.example.ui.components.NanaSectionLabel
 import com.example.ui.components.NanaSingleTimePickerDialog
 import com.example.ui.components.NanaTopBar
@@ -285,16 +286,15 @@ fun JournalEditorScreen(
                             modifier = Modifier.fillMaxWidth().testTag("journal_title_input")
                         )
 
-                        OutlinedTextField(
+                        NanaPaperNoteField(
                             value = content,
                             onValueChange = { content = it; validationError = false },
-                            placeholder = {
-                                Text(strings.t("Dear Diary, today felt...", "Catatan harianmu, hari ini terasa..."))
-                            },
+                            placeholder = strings.t("Dear Diary, today felt...", "Catatan harianmu, hari ini terasa..."),
                             minLines = 7,
                             maxLines = 15,
-                            shape = RoundedCornerShape(18.dp),
-                            modifier = Modifier.fillMaxWidth().testTag("journal_content_input")
+                            accent = palette.secondary,
+                            flat = true,
+                            testTag = "journal_content_input"
                         )
 
                         if (validationError) {
@@ -313,13 +313,14 @@ fun JournalEditorScreen(
                 NanaCard(containerColor = palette.tagPink.copy(alpha = 0.14f), accentStripeColor = palette.tagPink) {
                     NanaSectionLabel(strings.t("Gratitude", "Rasa Syukur"))
                     Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
+                    NanaPaperNoteField(
                         value = gratitude,
                         onValueChange = { gratitude = it },
-                        placeholder = { Text(strings.t("Three gentle things you're grateful for...", "Hal-hal kecil yang disyukuri hari ini...")) },
+                        placeholder = strings.t("Three gentle things you're grateful for...", "Hal-hal kecil yang disyukuri hari ini..."),
                         minLines = 2,
                         maxLines = 4,
-                        modifier = Modifier.fillMaxWidth()
+                        accent = palette.tagPink,
+                        flat = true
                     )
                 }
             }
@@ -328,13 +329,14 @@ fun JournalEditorScreen(
                 NanaCard(containerColor = palette.tagPeach.copy(alpha = 0.14f), accentStripeColor = palette.tagPeach) {
                     NanaSectionLabel(strings.t("Highlights of the Day", "Momen Terbaik Hari Ini"))
                     Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
+                    NanaPaperNoteField(
                         value = highlights,
                         onValueChange = { highlights = it },
-                        placeholder = { Text(strings.t("A smile, a win, or a cozy moment...", "Senyum, pencapaian, atau momen manis...")) },
+                        placeholder = strings.t("A smile, a win, or a cozy moment...", "Senyum, pencapaian, atau momen manis..."),
                         minLines = 2,
                         maxLines = 4,
-                        modifier = Modifier.fillMaxWidth()
+                        accent = palette.tagPeach,
+                        flat = true
                     )
                 }
             }
@@ -343,13 +345,14 @@ fun JournalEditorScreen(
                 NanaCard(containerColor = palette.tagLavender.copy(alpha = 0.14f), accentStripeColor = palette.tagLavender) {
                     NanaSectionLabel(strings.t("Personal Reflections", "Refleksi Pribadi"))
                     Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
+                    NanaPaperNoteField(
                         value = reflection,
                         onValueChange = { reflection = it },
-                        placeholder = { Text(strings.t("What did today teach you?", "Apa pelajaran atau renungan hari ini?")) },
+                        placeholder = strings.t("What did today teach you?", "Apa pelajaran atau renungan hari ini?"),
                         minLines = 2,
                         maxLines = 4,
-                        modifier = Modifier.fillMaxWidth()
+                        accent = palette.tagLavender,
+                        flat = true
                     )
                 }
             }

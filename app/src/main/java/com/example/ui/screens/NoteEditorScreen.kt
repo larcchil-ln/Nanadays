@@ -41,11 +41,13 @@ import com.example.ui.components.NanaCard
 import com.example.ui.components.NanaFieldLabel
 import com.example.ui.components.NanaIconAction
 import com.example.ui.components.NanaIconKind
+import com.example.ui.components.NanaPaperNoteField
 import com.example.ui.components.NanaSectionLabel
 import com.example.ui.components.NanaSegmented
 import com.example.ui.components.NanaSvgIcon
 import com.example.ui.components.NanaTopBar
 import com.example.ui.components.colorForTagKey
+import com.example.ui.components.nanaRuledPaper
 import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
 import com.example.ui.theme.MonoFontFamily
@@ -266,7 +268,8 @@ fun NoteEditorScreen(
                 Surface(
                     shape = palette.cardShape(),
                     color = palette.surface,
-                    border = BorderStroke(1.dp, palette.outline)
+                    border = BorderStroke(1.dp, palette.outline),
+                    shadowElevation = palette.cardElevation
                 ) {
                     Column {
                         when (coverStyle) {
@@ -408,24 +411,19 @@ fun NoteEditorScreen(
                                     }
                                 }
 
-                                OutlinedTextField(
+                                NanaPaperNoteField(
                                     value = contentField,
                                     onValueChange = { contentField = it },
                                     visualTransformation = richVisualTransformation,
-                                    placeholder = {
-                                        Text(
-                                            strings.t(
-                                                "Select text then tap B / I / U / Stabilo, or start writing...",
-                                                "Pilih teks lalu ketuk B / I / U / Stabilo untuk memformat langsung..."
-                                            )
-                                        )
-                                    },
+                                    placeholder = strings.t(
+                                        "Select text then tap B / I / U / Stabilo, or start writing...",
+                                        "Pilih teks lalu ketuk B / I / U / Stabilo untuk memformat langsung..."
+                                    ),
                                     minLines = if (layoutMode == "CHECKLIST") 5 else 10,
                                     maxLines = 24,
-                                    shape = RoundedCornerShape(16.dp),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("note_content_input")
+                                    accent = noteColor,
+                                    flat = true,
+                                    testTag = "note_content_input"
                                 )
 
                                 Text(
@@ -438,7 +436,10 @@ fun NoteEditorScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .background(if (palette.isDarkByDefault) palette.surfaceVariant.copy(alpha = 0.55f) else Color(0xFFFFFCF5))
+                                        .then(if (!palette.isDarkByDefault) Modifier.nanaRuledPaper(accent = noteColor, startY = 36) else Modifier)
+                                        .padding(start = 36.dp, end = 14.dp, top = 24.dp, bottom = 14.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     if (contentText.isBlank()) {

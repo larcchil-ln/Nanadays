@@ -208,7 +208,7 @@ fun NanaCard(
         shape = shape,
         color = effectiveColor,
         tonalElevation = 0.dp,
-        shadowElevation = if (palette.useGlassSurface) 0.dp else 1.dp,
+        shadowElevation = if (palette.useGlassSurface) 0.dp else palette.cardElevation,
         border = effectiveBorder
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {

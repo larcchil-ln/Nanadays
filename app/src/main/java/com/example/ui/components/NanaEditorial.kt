@@ -2,7 +2,9 @@ package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,12 +15,24 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,8 +71,9 @@ fun NanaTopBar(
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle.uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.3.sp),
-                    color = palette.onSurfaceMuted,
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp),
+                    color = palette.tertiary,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -135,7 +150,7 @@ fun NanaSearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         textStyle = MaterialTheme.typography.bodyMedium,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = palette.surface,
@@ -150,7 +165,10 @@ fun NanaSearchField(
             focusedPlaceholderColor = palette.onSurfaceMuted,
             unfocusedPlaceholderColor = palette.onSurfaceMuted
         ),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .border(1.dp, palette.outline, RoundedCornerShape(18.dp))
     )
 }
 
@@ -165,9 +183,10 @@ fun NanaSegmented(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(palette.surfaceVariant)
-            .padding(3.dp),
+            .clip(RoundedCornerShape(50))
+            .background(palette.surfaceVariant.copy(alpha = 0.7f))
+            .border(1.dp, palette.outline.copy(alpha = 0.7f), RoundedCornerShape(50))
+            .padding(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         options.forEachIndexed { index, label ->
@@ -175,10 +194,11 @@ fun NanaSegmented(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(50))
                     .background(if (selected) palette.surface else Color.Transparent)
+                    .then(if (selected) Modifier.border(1.dp, palette.outline.copy(alpha = 0.8f), RoundedCornerShape(50)) else Modifier)
                     .clickable { onSelect(index) }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -203,32 +223,33 @@ fun NanaFilterPill(
     leadingIcon: ImageVector? = null
 ) {
     val palette = LocalNanaPalette.current
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(50)
     Surface(
         shape = shape,
-        color = if (selected) palette.onBackground else palette.surface,
+        color = if (selected) palette.primary else palette.surface,
         border = if (selected) null else BorderStroke(1.dp, palette.outline),
+        shadowElevation = if (selected) 0.dp else 1.dp,
         modifier = modifier
             .clip(shape)
             .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             if (leadingIcon != null) {
                 Icon(
                     leadingIcon,
                     contentDescription = null,
-                    tint = if (selected) palette.surface else palette.onSurfaceMuted,
+                    tint = if (selected) palette.surface else palette.primary,
                     modifier = Modifier.size(14.dp)
                 )
             }
             Text(
                 label,
                 style = MaterialTheme.typography.labelMedium,
-                color = if (selected) palette.surface else palette.onSurfaceMuted,
+                color = if (selected) palette.surface else palette.onBackground.copy(alpha = 0.82f),
                 fontWeight = FontWeight.Medium,
                 maxLines = 1
             )
@@ -309,3 +330,141 @@ fun NanaAddButton(onClick: () -> Unit, label: String = "Tambah") {
         }
     }
 }
+
+/**
+ * Faint ruled paper lines with a clay margin line, drawn behind note content.
+ */
+@Composable
+fun Modifier.nanaRuledPaper(accent: Color? = null, startY: Int = 12): Modifier {
+    val palette = LocalNanaPalette.current
+    val lineColor = palette.outline.copy(alpha = if (palette.isDarkByDefault) 0.35f else 0.75f)
+    val marginColor = (accent ?: palette.secondary).copy(alpha = 0.35f)
+    return this.drawBehind {
+        val spacing = 28.dp.toPx()
+        var y = startY.dp.toPx()
+        while (y < size.height) {
+            drawLine(color = lineColor, start = Offset(0f, y), end = Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            y += spacing
+        }
+        val marginX = 26.dp.toPx()
+        drawLine(color = marginColor, start = Offset(marginX, 0f), end = Offset(marginX, size.height), strokeWidth = 1.dp.toPx())
+    }
+}
+
+/**
+ * Paper sheet with faint ruled lines and a clay margin line, so notes read like real notepad pages.
+ */
+@Composable
+fun NanaPaperNoteField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    minLines: Int = 8,
+    maxLines: Int = 24,
+    accent: Color? = null,
+    flat: Boolean = false,
+    testTag: String? = null
+) {
+    var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    if (tfv.text != value) {
+        tfv = TextFieldValue(value, TextRange(value.length))
+    }
+    NanaPaperNoteField(
+        value = tfv,
+        onValueChange = { tfv = it; onValueChange(it.text) },
+        modifier = modifier,
+        placeholder = placeholder,
+        minLines = minLines,
+        maxLines = maxLines,
+        accent = accent,
+        flat = flat,
+        testTag = testTag
+    )
+}
+
+@Composable
+fun NanaPaperNoteField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    minLines: Int = 8,
+    maxLines: Int = 24,
+    accent: Color? = null,
+    flat: Boolean = false,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    testTag: String? = null
+) {
+    val palette = LocalNanaPalette.current
+    val lineColor = palette.outline.copy(alpha = if (palette.isDarkByDefault) 0.35f else 0.75f)
+    val marginColor = (accent ?: palette.secondary).copy(alpha = 0.35f)
+    val paper = if (palette.isDarkByDefault) palette.surfaceVariant.copy(alpha = 0.55f) else Color(0xFFFFFCF5)
+    val shape = RoundedCornerShape(18.dp)
+    val lineHeight = 28.dp
+
+    Surface(
+        shape = shape,
+        color = paper,
+        border = if (flat) BorderStroke(1.dp, palette.outline.copy(alpha = 0.7f)) else BorderStroke(1.dp, palette.outline),
+        shadowElevation = if (flat) 0.dp else palette.cardElevation,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    val spacing = lineHeight.toPx()
+                    val startY = 34.dp.toPx()
+                    var y = startY
+                    while (y < size.height) {
+                        drawLine(
+                            color = lineColor,
+                            start = Offset(0f, y),
+                            end = Offset(size.width, y),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                        y += spacing
+                    }
+                    val marginX = 26.dp.toPx()
+                    drawLine(
+                        color = marginColor,
+                        start = Offset(marginX, 0f),
+                        end = Offset(marginX, size.height),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+        ) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                visualTransformation = visualTransformation,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = palette.onBackground,
+                    lineHeight = 28.sp
+                ),
+                cursorBrush = SolidColor(accent ?: palette.primary),
+                minLines = minLines,
+                maxLines = maxLines,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 36.dp, end = 14.dp, top = 8.dp, bottom = 12.dp)
+                    .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
+                decorationBox = { innerTextField ->
+                    Box {
+                        if (value.text.isEmpty() && placeholder.isNotEmpty()) {
+                            Text(
+                                placeholder,
+                                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 28.sp),
+                                color = palette.onSurfaceMuted.copy(alpha = 0.8f)
+                            )
+                        }
+                        innerTextField()
+                    }
+                }
+            )
+        }
+    }
+}
+
+

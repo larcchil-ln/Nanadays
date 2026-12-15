@@ -31,6 +31,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -435,8 +436,9 @@ private fun NoteGridCard(
     Surface(
         onClick = onOpen,
         shape = palette.cardShape(),
-        color = palette.surface,
+        color = if (palette.isDarkByDefault) palette.surface else Color(0xFFFFFCF5),
         border = BorderStroke(1.dp, palette.outline),
+        shadowElevation = palette.cardElevation,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
@@ -525,8 +527,9 @@ private fun NoteListRow(
     Surface(
         onClick = onOpen,
         shape = palette.cardShape(),
-        color = palette.surface,
+        color = if (palette.isDarkByDefault) palette.surface else Color(0xFFFFFCF5),
         border = BorderStroke(1.dp, palette.outline),
+        shadowElevation = palette.cardElevation,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
