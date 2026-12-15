@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.data.local.*
 import com.example.ui.components.*
@@ -112,108 +113,85 @@ fun TaskEditorScreen(
             .fillMaxSize()
             .background(palette.background)
     ) {
-        // Full-Screen Header
-        Surface(
-            color = palette.surface,
-            tonalElevation = 2.dp,
-            border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.6f))
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close")
-                    }
-                    Column {
-                        Text(
-                            if (existingTask == null) strings.t("Create Task", "Buat Tugas")
-                            else strings.t("Edit Task", "Detail & Edit Tugas"),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            strings.t("Detailed task planner", "Perencana tugas terperinci"),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+        NanaTopBar(
+            title = if (existingTask == null) strings.t("Create Task", "Buat Tugas")
+            else strings.t("Edit Task", "Edit Tugas"),
+            subtitle = strings.t("Task planner", "Perencana tugas"),
+            onBack = onBack,
+            actions = {
+                if (existingTask != null && onDelete != null) {
+                    NanaIconAction(
+                        icon = Icons.Rounded.DeleteOutline,
+                        label = "Delete",
+                        onClick = { showDeleteConfirm = true },
+                        tint = MaterialTheme.colorScheme.error
+                    )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (existingTask != null && onDelete != null) {
-                        IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                    Button(
-                        onClick = {
-                            if (title.isBlank()) {
-                                titleError = true
-                            } else {
-                                val effectiveStart = startEpoch
-                                val effectiveDue = if (effectiveStart != null && dueEpoch != null && dueEpoch!! < effectiveStart) {
-                                    effectiveStart
-                                } else dueEpoch
+                Button(
+                    onClick = {
+                        if (title.isBlank()) {
+                            titleError = true
+                        } else {
+                            val effectiveStart = startEpoch
+                            val effectiveDue = if (effectiveStart != null && dueEpoch != null && dueEpoch!! < effectiveStart) {
+                                effectiveStart
+                            } else dueEpoch
 
-                                val nextCompleted = status == "DONE"
-                                onSave(
-                                    TaskEntity(
-                                        id = existingTask?.id ?: 0L,
-                                        title = title.trim(),
-                                        notes = description.trim(),
-                                        dueEpochDay = effectiveDue,
-                                        priority = priority,
-                                        category = category,
-                                        hasReminder = hasReminder,
-                                        reminderHour = startHour ?: reminderHour,
-                                        reminderMinute = startMinute ?: reminderMinute,
-                                        isCompleted = nextCompleted,
-                                        completedAt = if (nextCompleted) (existingTask?.completedAt ?: System.currentTimeMillis()) else null,
-                                        createdAt = existingTask?.createdAt ?: System.currentTimeMillis(),
-                                        tags = tags.joinToString(", "),
-                                        startEpochDay = effectiveStart,
-                                        startHour = startHour,
-                                        startMinute = startMinute,
-                                        endHour = endHour,
-                                        endMinute = endMinute,
-                                        estimatedMinutes = estimatedMinutes,
-                                        reminderMinutesBefore = reminderMinutesBefore,
-                                        recurrence = recurrence,
-                                        subtasksJson = JsonListHelper.serializeSubtasks(subtasks),
-                                        attachmentPathsJson = JsonListHelper.serializeStringList(attachments),
-                                        colorKey = colorKey,
-                                        status = status,
-                                        soundEnabled = soundEnabled && soundKey != "SILENT",
-                                        soundKey = soundKey
-                                    )
+                            val nextCompleted = status == "DONE"
+                            onSave(
+                                TaskEntity(
+                                    id = existingTask?.id ?: 0L,
+                                    title = title.trim(),
+                                    notes = description.trim(),
+                                    dueEpochDay = effectiveDue,
+                                    priority = priority,
+                                    category = category,
+                                    hasReminder = hasReminder,
+                                    reminderHour = startHour ?: reminderHour,
+                                    reminderMinute = startMinute ?: reminderMinute,
+                                    isCompleted = nextCompleted,
+                                    completedAt = if (nextCompleted) (existingTask?.completedAt ?: System.currentTimeMillis()) else null,
+                                    createdAt = existingTask?.createdAt ?: System.currentTimeMillis(),
+                                    tags = tags.joinToString(", "),
+                                    startEpochDay = effectiveStart,
+                                    startHour = startHour,
+                                    startMinute = startMinute,
+                                    endHour = endHour,
+                                    endMinute = endMinute,
+                                    estimatedMinutes = estimatedMinutes,
+                                    reminderMinutesBefore = reminderMinutesBefore,
+                                    recurrence = recurrence,
+                                    subtasksJson = JsonListHelper.serializeSubtasks(subtasks),
+                                    attachmentPathsJson = JsonListHelper.serializeStringList(attachments),
+                                    colorKey = colorKey,
+                                    status = status,
+                                    soundEnabled = soundEnabled && soundKey != "SILENT",
+                                    soundKey = soundKey
                                 )
-                                onBack()
-                            }
-                        },
-                        shape = palette.buttonShape(),
-                        modifier = Modifier.testTag("save_task_button")
-                    ) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(strings.t("Save", "Simpan"))
-                    }
+                            )
+                            onBack()
+                        }
+                    },
+                    shape = palette.buttonShape(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.testTag("save_task_button")
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(strings.t("Save", "Simpan"))
                 }
             }
-        }
+        )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // 1. Title, Description & Color Label
             item {
                 NanaCard {
-                    Text(strings.t("Task Essentials", "Informasi Tugas"), style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel(strings.t("Task Essentials", "Informasi Tugas"))
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedTextField(
                         value = title,
@@ -236,7 +214,7 @@ fun TaskEditorScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(strings.t("Color Label", "Label Warna"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Color Label", "Label Warna"))
                     Spacer(modifier = Modifier.height(8.dp))
                     ColorTagSelector(selectedKey = colorKey, onSelect = { colorKey = it })
                 }
@@ -245,7 +223,7 @@ fun TaskEditorScreen(
             // 2. Priority, Category & Custom Tags
             item {
                 NanaCard {
-                    Text(strings.t("Priority & Organization", "Prioritas & Kategori"), style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel(strings.t("Priority & Organization", "Prioritas & Kategori"))
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -284,7 +262,7 @@ fun TaskEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(strings.t("Task Status", "Status Tugas"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Task Status", "Status Tugas"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -304,7 +282,7 @@ fun TaskEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(strings.t("Category", "Kategori"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Category", "Kategori"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -320,7 +298,7 @@ fun TaskEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(strings.t("Custom Tags", "Tag Kustom"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Custom Tags", "Tag Kustom"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -370,7 +348,7 @@ fun TaskEditorScreen(
             // 3. Schedule, Dates, Time & Duration
             item {
                 NanaCard {
-                    Text(strings.t("Dates & Time Block", "Tanggal & Estimasi Waktu"), style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel(strings.t("Dates & Time Block", "Tanggal & Estimasi Waktu"))
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
@@ -408,12 +386,11 @@ fun TaskEditorScreen(
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(
+                    NanaFieldLabel(
                         strings.t(
                             "Estimated Duration: ${DateUtils.formatDuration(estimatedMinutes, lang)}",
                             "Estimasi Durasi: ${DateUtils.formatDuration(estimatedMinutes, lang)}"
-                        ),
-                        style = MaterialTheme.typography.labelLarge
+                        )
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
@@ -434,7 +411,7 @@ fun TaskEditorScreen(
             // 4. Reminder & Recurrence
             item {
                 NanaCard {
-                    Text(strings.t("Reminders & Repeat", "Pengingat & Pengulangan"), style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel(strings.t("Reminders & Repeat", "Pengingat & Pengulangan"))
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -482,7 +459,7 @@ fun TaskEditorScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(strings.t("Alarm sound", "Suara pengingat"), style = MaterialTheme.typography.labelLarge)
+                            Text(strings.t("Alarm sound", "Suara pengingat"), style = MaterialTheme.typography.bodyMedium)
                             Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
                         }
                         if (soundEnabled) {
@@ -499,7 +476,7 @@ fun TaskEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(strings.t("Recurring Schedule", "Jadwal Berulang"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Recurring Schedule", "Jadwal Berulang"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -525,7 +502,10 @@ fun TaskEditorScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(strings.t("Subtasks & Checklist", "Subtugas & Checklist"), style = MaterialTheme.typography.titleMedium)
+                        NanaSectionLabel(
+                            strings.t("Subtasks & Checklist", "Subtugas & Checklist"),
+                            modifier = Modifier.weight(1f)
+                        )
                         if (subtasks.isNotEmpty()) {
                             CategoryPill(text = "$doneSubs/${subtasks.size}", color = palette.tagSage)
                         }
@@ -612,7 +592,7 @@ fun TaskEditorScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(strings.t("Attachments", "Lampiran"), style = MaterialTheme.typography.titleMedium)
+                        NanaFieldLabel(strings.t("Attachments", "Lampiran"))
                         OutlinedButton(
                             onClick = {
                                 attachmentPicker.launch(
@@ -756,22 +736,26 @@ fun PickerFieldTile(
 ) {
     val palette = LocalNanaPalette.current
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surfaceVariant.copy(alpha = 0.65f),
+        shape = RoundedCornerShape(14.dp),
+        color = palette.surfaceVariant.copy(alpha = 0.55f),
         border = BorderStroke(1.dp, palette.outline),
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, contentDescription = label, tint = palette.primary, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = label, tint = palette.primary, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(10.dp))
             Column {
-                Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    label.uppercase(),
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                    color = palette.onSurfaceMuted
+                )
+                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = palette.onBackground)
             }
         }
     }

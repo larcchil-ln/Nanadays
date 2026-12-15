@@ -60,51 +60,51 @@ data class NanaThemeTemplate(
     val tagCream: Color = ButterCream
 ) {
     fun cardShape(): CornerBasedShape = when (designStyle) {
-        ThemeDesignStyle.KAWAII_DREAM -> RoundedCornerShape(28.dp)
+        ThemeDesignStyle.KAWAII_DREAM -> RoundedCornerShape(18.dp)
         ThemeDesignStyle.SOFT_MINIMALIST -> RoundedCornerShape(14.dp)
-        ThemeDesignStyle.COZY_JOURNAL -> RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 18.dp)
-        ThemeDesignStyle.PASTEL_GLASS -> RoundedCornerShape(26.dp)
-        ThemeDesignStyle.MIDNIGHT_FOCUS -> RoundedCornerShape(18.dp)
+        ThemeDesignStyle.COZY_JOURNAL -> RoundedCornerShape(16.dp)
+        ThemeDesignStyle.PASTEL_GLASS -> RoundedCornerShape(20.dp)
+        ThemeDesignStyle.MIDNIGHT_FOCUS -> RoundedCornerShape(16.dp)
     }
 
     fun buttonShape(): CornerBasedShape = when (designStyle) {
         ThemeDesignStyle.SOFT_MINIMALIST -> RoundedCornerShape(12.dp)
-        ThemeDesignStyle.COZY_JOURNAL -> RoundedCornerShape(16.dp)
-        ThemeDesignStyle.MIDNIGHT_FOCUS -> RoundedCornerShape(14.dp)
-        else -> RoundedCornerShape(50)
+        ThemeDesignStyle.COZY_JOURNAL -> RoundedCornerShape(12.dp)
+        ThemeDesignStyle.MIDNIGHT_FOCUS -> RoundedCornerShape(12.dp)
+        else -> RoundedCornerShape(12.dp)
     }
 }
 
 val NanaThemeTemplates = listOf(
     NanaThemeTemplate(
         id = "kawaii_dream",
-        name = "Kawaii Dream",
-        subtitleEn = "Cotton pink, cloud Nunu, sparkles & bubbly cards",
-        subtitleId = "Cotton pink lembut, awan Nunu, sparkle & kartu bulat gemas",
+        name = "Paper & Ink",
+        subtitleEn = "Warm paper, forest ink & quiet typographic clarity",
+        subtitleId = "Kertas hangat, tinta hijau tenang & tipografi yang rapi",
         isDarkByDefault = false,
-        motif = ThemeMotif.BLOSSOM_STAR,
+        motif = ThemeMotif.MINIMAL_ARCH,
         designStyle = ThemeDesignStyle.KAWAII_DREAM,
-        background = Color(0xFFFFF8FB),
+        background = Color(0xFFF7F5F1),
         surface = Color(0xFFFFFFFF),
-        surfaceVariant = Color(0xFFFDF0F6),
-        primary = BerryRose,
-        primaryContainer = CottonPink,
-        secondary = MintGreen,
-        tertiary = SoftLavender,
-        onBackground = PlumCocoa,
-        onSurfaceMuted = WarmCocoa,
-        outline = Color(0xFFF2D6E2),
-        badgeEmoji = "☁️",
-        cardCornerDp = 28.dp,
-        cardBorderWidth = 1.4.dp,
-        cardElevation = 3.dp,
-        buttonRadiusDp = 50.dp,
-        tagPeach = Color(0xFFFAB6A3),
-        tagPink = CottonPink,
-        tagSage = MintGreen,
-        tagLavender = SoftLavender,
-        tagBlue = BabyBlue,
-        tagCream = ButterCream
+        surfaceVariant = Color(0xFFEFECE6),
+        primary = Color(0xFF2F4B3F),
+        primaryContainer = Color(0xFFE3EBE4),
+        secondary = Color(0xFF8C8478),
+        tertiary = Color(0xFF9A7B62),
+        onBackground = Color(0xFF1B1B19),
+        onSurfaceMuted = Color(0xFF6E6A62),
+        outline = Color(0xFFE3DFD7),
+        badgeEmoji = "🖋️",
+        cardCornerDp = 18.dp,
+        cardBorderWidth = 1.dp,
+        cardElevation = 0.dp,
+        buttonRadiusDp = 12.dp,
+        tagPeach = Color(0xFFDDC3B2),
+        tagPink = Color(0xFFE7CDD1),
+        tagSage = Color(0xFFC9DBCE),
+        tagLavender = Color(0xFFD6D2E4),
+        tagBlue = Color(0xFFCFDCE8),
+        tagCream = Color(0xFFEBE1CC)
     ),
     NanaThemeTemplate(
         id = "soft_minimalist",

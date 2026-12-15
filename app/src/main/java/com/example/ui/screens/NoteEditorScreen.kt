@@ -38,8 +38,13 @@ import com.example.data.local.SubtaskItem
 import com.example.ui.components.AnimatedCuteCheckbox
 import com.example.ui.components.ColorTagSelector
 import com.example.ui.components.NanaCard
+import com.example.ui.components.NanaFieldLabel
+import com.example.ui.components.NanaIconAction
 import com.example.ui.components.NanaIconKind
+import com.example.ui.components.NanaSectionLabel
+import com.example.ui.components.NanaSegmented
 import com.example.ui.components.NanaSvgIcon
+import com.example.ui.components.NanaTopBar
 import com.example.ui.components.colorForTagKey
 import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
@@ -181,109 +186,71 @@ fun NoteEditorScreen(
             .background(noteColor.copy(alpha = 0.14f))
             .background(palette.background.copy(alpha = 0.72f))
     ) {
-        // Top Studio Header
-        Surface(
-            color = palette.surface.copy(alpha = 0.95f),
-            border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.6f))
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = "Kembali")
-                    }
-                    Column {
-                        Text(
-                            text = when (saveStatus) {
-                                "SAVING" -> strings.t("Autosaving...", "Menyimpan...")
-                                "SAVED" -> strings.t("Saved automatically", "Tersimpan otomatis ✓")
-                                else -> strings.t("Creative Note Studio", "Studio Catatan")
-                            },
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (saveStatus == "SAVED") palette.primary else palette.onBackground
-                        )
-                        Text(
-                            strings.t("Last edited ", "Diedit ") + DateUtils.formatTimestamp(lastEditedMillis, lang) + " • $wordCount ${strings.t("words", "kata")}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+        NanaTopBar(
+            title = when (saveStatus) {
+                "SAVING" -> strings.t("Autosaving...", "Menyimpan...")
+                "SAVED" -> strings.t("Saved", "Tersimpan")
+                else -> strings.t("Note Studio", "Studio Catatan")
+            },
+            subtitle = strings.t("Last edited ", "Diedit ") + DateUtils.formatTimestamp(lastEditedMillis, lang) + " • $wordCount ${strings.t("words", "kata")}",
+            onBack = onBack,
+            actions = {
+                if (currentNoteId != 0L && onDeleteNote != null) {
+                    NanaIconAction(
+                        icon = Icons.Rounded.DeleteOutline,
+                        label = "Hapus",
+                        onClick = { showDeleteConfirm = true },
+                        tint = MaterialTheme.colorScheme.error
+                    )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { isPreviewMode = !isPreviewMode }, modifier = Modifier.size(38.dp)) {
-                        Icon(
-                            if (isPreviewMode) Icons.Rounded.Edit else Icons.Rounded.Visibility,
-                            contentDescription = if (isPreviewMode) "Mode Edit" else "Mode Baca",
-                            tint = if (isPreviewMode) palette.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = { isFavorite = !isFavorite }, modifier = Modifier.size(38.dp)) {
-                        Icon(
-                            if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                            contentDescription = "Favorit",
-                            tint = if (isFavorite) palette.tagCream else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = { isPinned = !isPinned }, modifier = Modifier.size(38.dp)) {
-                        Icon(
-                            if (isPinned) Icons.Rounded.PushPin else Icons.Rounded.OutlinedFlag,
-                            contentDescription = "Sematkan",
-                            tint = if (isPinned) palette.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(onClick = { isArchived = !isArchived }, modifier = Modifier.size(38.dp)) {
-                        Icon(
-                            if (isArchived) Icons.Rounded.Unarchive else Icons.Rounded.Inventory2,
-                            contentDescription = "Arsipkan",
-                            tint = if (isArchived) palette.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    if (currentNoteId != 0L && onDeleteNote != null) {
-                        IconButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.size(38.dp)) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-            }
-        }
-
-        // Layout Mode + Reader Switch Strip
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            listOf(
-                "STANDARD" to strings.t("Standard", "Standar"),
-                "CHECKLIST" to strings.t("Checklist", "Checklist"),
-                "CORNELL" to "Cornell"
-            ).forEach { (mode, lbl) ->
-                FilterChip(
-                    selected = layoutMode == mode,
-                    onClick = { layoutMode = mode },
-                    label = { Text(lbl) }
+                NanaIconAction(
+                    icon = if (isPreviewMode) Icons.Rounded.Edit else Icons.Rounded.Visibility,
+                    label = if (isPreviewMode) "Mode Edit" else "Mode Baca",
+                    onClick = { isPreviewMode = !isPreviewMode },
+                    tint = if (isPreviewMode) palette.primary else palette.onBackground
                 )
             }
-            AssistChip(
-                onClick = { isPreviewMode = !isPreviewMode },
-                leadingIcon = {
-                    NanaSvgIcon(
-                        kind = if (isPreviewMode) NanaIconKind.NOTES else NanaIconKind.JOURNAL,
-                        size = 16.dp
-                    )
+        )
+
+        // Note status actions + layout switch
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NoteToggleChip(
+                    icon = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                    label = strings.t("Favorite", "Favorit"),
+                    active = isFavorite,
+                    onClick = { isFavorite = !isFavorite }
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                NoteToggleChip(
+                    icon = if (isPinned) Icons.Rounded.PushPin else Icons.Rounded.OutlinedFlag,
+                    label = strings.t("Pin", "Sematkan"),
+                    active = isPinned,
+                    onClick = { isPinned = !isPinned }
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                NoteToggleChip(
+                    icon = if (isArchived) Icons.Rounded.Unarchive else Icons.Rounded.Inventory2,
+                    label = strings.t("Archive", "Arsipkan"),
+                    active = isArchived,
+                    onClick = { isArchived = !isArchived }
+                )
+            }
+            NanaSegmented(
+                options = listOf(
+                    strings.t("Standard", "Standar"),
+                    "Checklist",
+                    "Cornell"
+                ),
+                selectedIndex = when (layoutMode) {
+                    "CHECKLIST" -> 1
+                    "CORNELL" -> 2
+                    else -> 0
                 },
-                label = {
-                    Text(if (isPreviewMode) strings.t("Edit", "Mode Edit") else strings.t("Reader", "Mode Baca"))
-                }
+                onSelect = { layoutMode = listOf("STANDARD", "CHECKLIST", "CORNELL")[it] }
             )
         }
 
@@ -291,7 +258,7 @@ fun NoteEditorScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Main Writing / Reading Stationery Sheet
@@ -299,15 +266,15 @@ fun NoteEditorScreen(
                 Surface(
                     shape = palette.cardShape(),
                     color = palette.surface,
-                    border = BorderStroke(1.5.dp, noteColor.copy(alpha = 0.55f))
+                    border = BorderStroke(1.dp, palette.outline)
                 ) {
                     Column {
                         when (coverStyle) {
                             "PASTEL_BAND" -> Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(14.dp)
-                                    .background(noteColor.copy(alpha = 0.72f))
+                                    .height(8.dp)
+                                    .background(noteColor.copy(alpha = 0.85f))
                             )
                             "KAWAII_HEADER" -> Row(
                                 modifier = Modifier
@@ -349,13 +316,15 @@ fun NoteEditorScreen(
                                 },
                                 textStyle = MaterialTheme.typography.headlineSmall.copy(
                                     fontFamily = FrauncesFontFamily,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.onBackground
                                 ),
                                 colors = TextFieldDefaults.colors(
                                     focusedContainerColor = Color.Transparent,
                                     unfocusedContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = noteColor,
-                                    unfocusedIndicatorColor = palette.outline
+                                    focusedIndicatorColor = palette.primary,
+                                    unfocusedIndicatorColor = Color.Transparent,
+                                    cursorColor = palette.primary
                                 ),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth().testTag("note_title_input")
@@ -602,7 +571,10 @@ fun NoteEditorScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(strings.t("Checklist Block", "Blok Checklist"), style = MaterialTheme.typography.titleMedium)
+                        NanaSectionLabel(
+                            strings.t("Checklist Block", "Blok Checklist"),
+                            modifier = Modifier.weight(1f)
+                        )
                         Text(
                             "${checklist.count { it.done }}/${checklist.size}",
                             style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
@@ -650,7 +622,7 @@ fun NoteEditorScreen(
             // Folder, Subfolder, Cover Style, Category, Color & Tags
             item {
                 NanaCard {
-                    Text(strings.t("Folder & Subfolder", "Folder & Subfolder"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Folder & Subfolder", "Folder & Subfolder"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -684,7 +656,7 @@ fun NoteEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(strings.t("Cover Style", "Gaya Sampul Catatan"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Cover Style", "Gaya Sampul Catatan"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -705,7 +677,7 @@ fun NoteEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(strings.t("Category", "Kategori"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Category", "Kategori"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -721,12 +693,12 @@ fun NoteEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(strings.t("Note Color", "Warna Catatan"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Note Color", "Warna Catatan"))
                     Spacer(modifier = Modifier.height(6.dp))
                     ColorTagSelector(selectedKey = colorKey, onSelect = { colorKey = it })
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(strings.t("Tags", "Tag"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Tags", "Tag"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
@@ -787,6 +759,43 @@ fun NoteEditorScreen(
                 ) { Text(strings.t("Delete", "Hapus")) }
             }
         )
+    }
+}
+
+@Composable
+private fun NoteToggleChip(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    active: Boolean,
+    onClick: () -> Unit
+) {
+    val palette = LocalNanaPalette.current
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (active) palette.primaryContainer else palette.surface,
+        border = BorderStroke(1.dp, if (active) palette.primary else palette.outline),
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (active) palette.primary else palette.onSurfaceMuted,
+                modifier = Modifier.size(15.dp)
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (active) palette.primary else palette.onBackground
+            )
+        }
     }
 }
 

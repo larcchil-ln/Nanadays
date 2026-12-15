@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.local.*
 import com.example.ui.components.*
 import com.example.ui.theme.FrauncesFontFamily
@@ -76,6 +78,7 @@ fun PlannerHubScreen(
     var createDefaultHour by remember { mutableIntStateOf(DateUtils.currentHour()) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
+    var showEarlyHours by remember(selectedDateEpoch) { mutableStateOf(false) }
 
     val selectedCal = remember(selectedDateEpoch) { DateUtils.epochDayToCalendar(selectedDateEpoch) }
     var displayYear by remember(selectedDateEpoch) { mutableIntStateOf(selectedCal.get(Calendar.YEAR)) }
@@ -93,6 +96,17 @@ fun PlannerHubScreen(
     val freeGaps = remember(daySchedules) {
         ProductivityIntelligence.findFreeTimeGaps(daySchedules)
     }
+
+    // Start the timeline near the first activity (or 08:00 / current hour today).
+    // Earlier empty hours stay reachable through a compact expandable row.
+    val firstActivityHour = (daySchedules.map { it.startHour } + dayTimedTasks.mapNotNull { it.startHour }).minOrNull()
+    val timelineStartHour = listOfNotNull(
+        firstActivityHour,
+        if (selectedDateEpoch == today) DateUtils.currentHour() else null,
+        8
+    ).min().coerceIn(0, 23)
+    val earlyHoursCollapsed = timelineStartHour > 0 && !showEarlyHours
+    val timelineHours = if (earlyHoursCollapsed) (timelineStartHour..23).toList() else (0..23).toList()
 
     val filteredTasks = remember(tasks, taskSubTab, searchQuery, filterPriority, filterCategory, sortBy, today) {
         tasks.filter { task ->
@@ -131,38 +145,30 @@ fun PlannerHubScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Planner Header matching mockup
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    strings.t("Planner", "Planner"),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontFamily = FrauncesFontFamily,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    strings.t("Shape your day, realize your plans.", "Atur hari, wujudkan rencana."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        NanaTopBar(
+            title = strings.t("Planner", "Planner"),
+            subtitle = strings.t("Shape your day", "Atur harimu"),
+            actions = {
                 IconButton(
                     onClick = { searchVisible = !searchVisible },
                     modifier = Modifier.testTag("planner_search_toggle")
                 ) {
-                    Icon(Icons.Rounded.Search, contentDescription = strings.t("Search", "Cari"))
+                    Icon(
+                        Icons.Rounded.Search,
+                        contentDescription = strings.t("Search", "Cari"),
+                        tint = palette.onBackground,
+                        modifier = Modifier.size(21.dp)
+                    )
                 }
                 IconButton(onClick = { showShareDialog = true }, modifier = Modifier.testTag("planner_hub_share")) {
-                    Icon(Icons.Rounded.Share, contentDescription = strings.t("Share", "Bagikan"))
+                    Icon(
+                        Icons.Rounded.Share,
+                        contentDescription = strings.t("Share", "Bagikan"),
+                        tint = palette.onBackground,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
-                FilledTonalIconButton(
+                IconButton(
                     onClick = {
                         if (activeMode == 0) {
                             createDefaultHour = DateUtils.currentHour()
@@ -173,10 +179,15 @@ fun PlannerHubScreen(
                     },
                     modifier = Modifier.testTag("planner_hub_add")
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = strings.t("Add", "Tambah"), tint = palette.primary)
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = strings.t("Add", "Tambah"),
+                        tint = palette.primary,
+                        modifier = Modifier.size(23.dp)
+                    )
                 }
             }
-        }
+        )
 
         // 5-Mode View Switcher Pills: Timeline (Hari) | Daftar | Kanban | Mingguan | Bulanan
         Row(
@@ -216,21 +227,11 @@ fun PlannerHubScreen(
 
         AnimatedVisibility(visible = searchVisible || activeMode == 1) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
-                OutlinedTextField(
+                NanaSearchField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(strings.t("Search tasks, categories, tags...", "Cari tugas, kategori, atau tag...")) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Hapus pencarian")
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = palette.cardShape(),
-                    modifier = Modifier.fillMaxWidth().testTag("planner_search_input")
+                    placeholder = strings.t("Search tasks, categories, tags...", "Cari tugas, kategori, atau tag..."),
+                    modifier = Modifier.testTag("planner_search_input")
                 )
             }
         }
@@ -294,7 +295,7 @@ fun PlannerHubScreen(
                                         Text(
                                             DateUtils.dayOfWeekShort(d, lang),
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = if (isSel) Color.White else palette.onSurfaceMuted
                                         )
                                         Text(
                                             DateUtils.dayOfMonth(d).toString(),
@@ -347,8 +348,55 @@ fun PlannerHubScreen(
                         }
                     }
 
-                    // 24-hour Timeline (00:00 - 23:00)
-                    items((0..23).toList(), key = { "hr_$it" }) { hour ->
+                    // Compact row for empty early hours (00:00 until timelineStartHour)
+                    if (timelineStartHour > 0) {
+                        item(key = "early_hours") {
+                            Surface(
+                                shape = palette.cardShape(),
+                                color = palette.surface.copy(alpha = 0.55f),
+                                border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.6f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(palette.cardShape())
+                                    .clickable { showEarlyHours = !showEarlyHours }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            "${DateUtils.formatTime(0, 0)}–${DateUtils.formatTime(timelineStartHour, 0)}",
+                                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
+                                            color = palette.onSurfaceMuted
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            strings.t(
+                                                if (earlyHoursCollapsed) "Empty hours" else "Early hours",
+                                                if (earlyHoursCollapsed) "Jam kosong" else "Jam awal"
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.onSurfaceMuted
+                                        )
+                                    }
+                                    Text(
+                                        strings.t(
+                                            if (earlyHoursCollapsed) "Show" else "Collapse",
+                                            if (earlyHoursCollapsed) "Tampilkan" else "Ringkas"
+                                        ),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.primary
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Timeline hours
+                    items(timelineHours, key = { "hr_$it" }) { hour ->
                         val hourSchedules = daySchedules.filter { it.startHour == hour }
                         val hourTasks = dayTimedTasks.filter { it.startHour == hour }
                         val isCurrentHour = selectedDateEpoch == today && hour == DateUtils.currentHour()
@@ -365,7 +413,7 @@ fun PlannerHubScreen(
                                     DateUtils.formatTime(hour, 0),
                                     style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
                                     fontWeight = if (isCurrentHour) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isCurrentHour) palette.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isCurrentHour) palette.primary else palette.onSurfaceMuted
                                 )
                                 if (isCurrentHour) {
                                     Spacer(modifier = Modifier.height(3.dp))
@@ -394,7 +442,7 @@ fun PlannerHubScreen(
                                     Text(
                                         strings.t("+ Tap to schedule", "+ Ketuk buat jadwalkan"),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                        color = palette.onSurfaceMuted.copy(alpha = 0.55f),
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
                                     )
                                 } else {
@@ -427,7 +475,7 @@ fun PlannerHubScreen(
                                                     Text(
                                                         "${DateUtils.formatTime(sched.startHour, sched.startMinute)}–${DateUtils.formatTime(sched.endHour, sched.endMinute)} • Jadwal",
                                                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        color = palette.onSurfaceMuted
                                                     )
                                                     if (sched.location.isNotBlank()) {
                                                         Text("📍 ${sched.location}", style = MaterialTheme.typography.labelSmall, color = palette.primary)
@@ -468,7 +516,7 @@ fun PlannerHubScreen(
                                                     Text(
                                                         "${DateUtils.formatTime(task.startHour ?: 9, task.startMinute ?: 0)} • Task",
                                                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        color = palette.onSurfaceMuted
                                                     )
                                                 }
                                                 CategoryPill(text = "Task", color = palette.tagPink)
@@ -509,57 +557,46 @@ fun PlannerHubScreen(
             // 1: TO-DO LIST (All / Today / Upcoming / Completed + Search + Filters + Sorting)
             1 -> {
                 Column(modifier = Modifier.fillMaxSize()) {
+                    NanaSegmented(
+                        options = listOf(
+                            strings.t("All", "Semua"),
+                            strings.t("Today", "Hari Ini"),
+                            strings.t("Upcoming", "Mendatang"),
+                            strings.t("Completed", "Selesai")
+                        ),
+                        selectedIndex = taskSubTab,
+                        onSelect = { taskSubTab = it },
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                    )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(
-                            0 to strings.t("All", "Semua"),
-                            1 to strings.t("Today", "Hari Ini"),
-                            2 to strings.t("Upcoming", "Mendatang"),
-                            3 to strings.t("Completed", "Selesai")
-                        ).forEach { (idx, lbl) ->
-                            FilterChip(
-                                selected = taskSubTab == idx,
-                                onClick = { taskSubTab = idx },
-                                label = { Text(lbl) }
-                            )
-                        }
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp, vertical = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(horizontal = 20.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         listOf("ALL", "URGENT", "HIGH", "MEDIUM", "LOW").forEach { key ->
-                            FilterChip(
+                            NanaFilterPill(
+                                label = if (key == "ALL") strings.t("All Priority", "Semua Prioritas") else strings.priorityLabel(key),
                                 selected = filterPriority == key,
-                                onClick = { filterPriority = key },
-                                label = { Text(if (key == "ALL") strings.t("All Priority", "Semua Prioritas") else strings.priorityLabel(key)) }
+                                onClick = { filterPriority = key }
                             )
                         }
-                        AssistChip(
+                        NanaFilterPill(
+                            label = when (sortBy) {
+                                "PRIORITY" -> strings.t("Sort: Priority", "Urut: Prioritas")
+                                "NEWEST" -> strings.t("Sort: Newest", "Urut: Terbaru")
+                                else -> strings.t("Sort: Deadline", "Urut: Tenggat")
+                            },
+                            selected = false,
+                            leadingIcon = Icons.AutoMirrored.Rounded.Sort,
                             onClick = {
                                 sortBy = when (sortBy) {
                                     "DEADLINE" -> "PRIORITY"
                                     "PRIORITY" -> "NEWEST"
                                     else -> "DEADLINE"
                                 }
-                            },
-                            leadingIcon = { Icon(Icons.Rounded.Sort, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                            label = {
-                                Text(
-                                    when (sortBy) {
-                                        "PRIORITY" -> strings.t("Sort: Priority", "Urut: Prioritas")
-                                        "NEWEST" -> strings.t("Sort: Newest", "Urut: Terbaru")
-                                        else -> strings.t("Sort: Deadline", "Urut: Tenggat")
-                                    }
-                                )
                             }
                         )
                     }
@@ -612,15 +649,15 @@ fun PlannerHubScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf(
-                            Triple(0, "${strings.t("To Do", "Belum")} (${todoList.size})", palette.tagPink),
-                            Triple(1, "${strings.t("Doing", "Dikerjakan")} (${doingList.size})", palette.tagCream),
-                            Triple(2, "${strings.t("Done", "Selesai")} (${doneList.size})", palette.tagSage)
-                        ).forEach { (idx, label, tint) ->
+                            0 to "${strings.t("To Do", "Belum")} (${todoList.size})",
+                            1 to "${strings.t("Doing", "Dikerjakan")} (${doingList.size})",
+                            2 to "${strings.t("Done", "Selesai")} (${doneList.size})"
+                        ).forEach { (idx, label) ->
                             val selected = kanbanLane == idx
                             Surface(
                                 shape = palette.buttonShape(),
-                                color = if (selected) tint else palette.surfaceVariant,
-                                border = BorderStroke(1.2.dp, if (selected) palette.primary else palette.outline),
+                                color = if (selected) palette.onBackground else palette.surface,
+                                border = BorderStroke(1.dp, if (selected) palette.onBackground else palette.outline),
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(palette.buttonShape())
@@ -629,8 +666,11 @@ fun PlannerHubScreen(
                                 Text(
                                     label,
                                     style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = if (selected) palette.surface else palette.onSurfaceMuted,
                                     textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp)
                                 )
                             }
@@ -668,7 +708,7 @@ fun PlannerHubScreen(
                                                 Text(
                                                     task.notes,
                                                     style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    color = palette.onSurfaceMuted,
                                                     maxLines = 2
                                                 )
                                             }
@@ -684,25 +724,23 @@ fun PlannerHubScreen(
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         if (kanbanLane != 0) {
-                                            OutlinedButton(
-                                                onClick = { onUpdateTaskStatus(task, "TODO") },
-                                                shape = palette.buttonShape(),
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                            ) { Text("← Belum") }
+                                            KanbanMoveButton(
+                                                label = "← Belum",
+                                                onClick = { onUpdateTaskStatus(task, "TODO") }
+                                            )
                                         }
                                         if (kanbanLane != 1) {
-                                            FilledTonalButton(
-                                                onClick = { onUpdateTaskStatus(task, "IN_PROGRESS") },
-                                                shape = palette.buttonShape(),
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                            ) { Text("Dikerjakan") }
+                                            KanbanMoveButton(
+                                                label = "Dikerjakan",
+                                                onClick = { onUpdateTaskStatus(task, "IN_PROGRESS") }
+                                            )
                                         }
                                         if (kanbanLane != 2) {
-                                            Button(
+                                            KanbanMoveButton(
+                                                label = "Selesai ✓",
                                                 onClick = { onUpdateTaskStatus(task, "DONE") },
-                                                shape = palette.buttonShape(),
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                            ) { Text("Selesai ✓") }
+                                                primary = true
+                                            )
                                         }
                                     }
                                 }
@@ -728,15 +766,15 @@ fun PlannerHubScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 IconButton(onClick = { onSelectDate(selectedDateEpoch - 7) }) {
-                                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Minggu lalu")
+                                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Minggu lalu", tint = palette.onBackground)
                                 }
                                 Text(
                                     "${DateUtils.formatShortDate(weekDays.first(), lang)} – ${DateUtils.formatShortDate(weekDays.last(), lang)}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = FrauncesFontFamily),
+                                    fontWeight = FontWeight.SemiBold
                                 )
                                 IconButton(onClick = { onSelectDate(selectedDateEpoch + 7) }) {
-                                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Minggu depan")
+                                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Minggu depan", tint = palette.onBackground)
                                 }
                             }
                         }
@@ -770,7 +808,7 @@ fun PlannerHubScreen(
                                 Text(
                                     "${dScheds.size + dTasks.size} item",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = palette.onSurfaceMuted
                                 )
                             }
                             if (dScheds.isNotEmpty() || dTasks.isNotEmpty()) {
@@ -797,7 +835,7 @@ fun PlannerHubScreen(
                                 Text(
                                     strings.t("Open day — tap to schedule", "Hari kosong — ketuk untuk jadwalkan"),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = palette.onSurfaceMuted
                                 )
                             }
                         }
@@ -825,17 +863,17 @@ fun PlannerHubScreen(
                                     if (displayMonth == 0) {
                                         displayMonth = 11; displayYear--
                                     } else displayMonth--
-                                }) { Icon(Icons.Rounded.ChevronLeft, contentDescription = "Bulan lalu") }
+                                }) { Icon(Icons.Rounded.ChevronLeft, contentDescription = "Bulan lalu", tint = palette.onBackground) }
                                 Text(
                                     DateUtils.formatMonthYear(displayYear, displayMonth, lang),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = FrauncesFontFamily),
+                                    fontWeight = FontWeight.SemiBold
                                 )
                                 IconButton(onClick = {
                                     if (displayMonth == 11) {
                                         displayMonth = 0; displayYear++
                                     } else displayMonth++
-                                }) { Icon(Icons.Rounded.ChevronRight, contentDescription = "Bulan depan") }
+                                }) { Icon(Icons.Rounded.ChevronRight, contentDescription = "Bulan depan", tint = palette.onBackground) }
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             val headers = if (strings.isIndonesian) listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
@@ -843,9 +881,10 @@ fun PlannerHubScreen(
                             Row(modifier = Modifier.fillMaxWidth()) {
                                 headers.forEach { h ->
                                     Text(
-                                        h,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        h.uppercase(),
+                                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.onSurfaceMuted,
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -906,18 +945,21 @@ fun PlannerHubScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            FilledTonalButton(
+                            OutlinedButton(
                                 onClick = { showCreateSchedule = true },
                                 shape = palette.buttonShape(),
+                                border = BorderStroke(1.dp, palette.outline),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.onBackground),
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(strings.t("Add Agenda", "Tambah Agenda"))
                             }
-                            FilledTonalButton(
+                            Button(
                                 onClick = { onCreateTask(selectedDateEpoch) },
                                 shape = palette.buttonShape(),
+                                colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = Color.White),
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Rounded.AddTask, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1034,6 +1076,29 @@ fun PlannerHubScreen(
 }
 
 @Composable
+private fun KanbanMoveButton(
+    label: String,
+    onClick: () -> Unit,
+    primary: Boolean = false
+) {
+    val palette = LocalNanaPalette.current
+    Surface(
+        onClick = onClick,
+        shape = palette.buttonShape(),
+        color = if (primary) palette.primary else palette.surface,
+        contentColor = if (primary) Color.White else palette.onBackground,
+        border = if (primary) null else BorderStroke(1.dp, palette.outline)
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+    }
+}
+
+@Composable
 private fun PlannerTaskCard(
     task: TaskEntity,
     today: Long,
@@ -1076,7 +1141,7 @@ private fun PlannerTaskCard(
                     Text(
                         task.notes,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = palette.onSurfaceMuted,
                         maxLines = 2
                     )
                 }
@@ -1095,7 +1160,7 @@ private fun PlannerTaskCard(
                         Text(
                             "📅 ${DateUtils.formatCompactDate(due, lang)}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isOverdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isOverdue) MaterialTheme.colorScheme.error else palette.onSurfaceMuted
                         )
                     }
                     if (task.startHour != null) {
@@ -1112,7 +1177,7 @@ private fun PlannerTaskCard(
                 }
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus", tint = palette.onSurfaceMuted)
             }
         }
         if (subtasks.isNotEmpty()) {
@@ -1134,7 +1199,7 @@ private fun PlannerTaskCard(
                         Icon(
                             if (st.done) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
                             contentDescription = null,
-                            tint = if (st.done) palette.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (st.done) palette.primary else palette.onSurfaceMuted,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))

@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.NanaUiState
 import com.example.ui.components.CategoryPill
 import com.example.ui.components.NanaCard
+import com.example.ui.components.NanaSegmented
+import com.example.ui.components.NanaTopBar
 import com.example.ui.components.NunuMascot
 import com.example.ui.components.NunuMood
 import com.example.ui.components.StationeryWashiCard
@@ -102,40 +104,22 @@ fun StatisticsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = "Kembali")
-            }
-            Text(
-                strings.t("Statistics", "Statistik Produktivitas"),
-                style = MaterialTheme.typography.headlineSmall,
-                fontFamily = FrauncesFontFamily
-            )
-        }
+        NanaTopBar(
+            title = strings.t("Insights", "Statistik"),
+            subtitle = strings.t("Progress and consistency", "Progres dan konsistensi"),
+            onBack = onBack
+        )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf(
-                0 to strings.t("Daily", "Harian"),
-                1 to strings.t("Weekly", "Mingguan"),
-                2 to strings.t("Monthly", "Bulanan")
-            ).forEach { (idx, label) ->
-                FilterChip(
-                    selected = rangeMode == idx,
-                    onClick = { rangeMode = idx },
-                    label = { Text(label) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+        Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+            NanaSegmented(
+                options = listOf(
+                    strings.t("Daily", "Harian"),
+                    strings.t("Weekly", "Mingguan"),
+                    strings.t("Monthly", "Bulanan")
+                ),
+                selectedIndex = rangeMode,
+                onSelect = { rangeMode = it }
+            )
         }
 
         LazyColumn(

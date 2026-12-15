@@ -25,14 +25,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.local.JournalEntity
 import com.example.ui.components.NanaCard
 import com.example.ui.components.NanaDatePickerDialog
+import com.example.ui.components.NanaFieldLabel
+import com.example.ui.components.NanaIconAction
+import com.example.ui.components.NanaSectionLabel
 import com.example.ui.components.NanaSingleTimePickerDialog
+import com.example.ui.components.NanaTopBar
+import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
 import com.example.util.DateUtils
 import com.example.util.LocalNanaStrings
@@ -135,47 +139,32 @@ fun JournalEditorScreen(
                 )
             )
     ) {
-        // Editorial Top Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { if (hasUnsavedChanges) showDiscardConfirm = true else onBack() }) {
-                    Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = strings.t("Back", "Kembali"))
-                }
-                Column {
-                    Text(
-                        strings.t("Personal Diary", "Jurnal Pribadi"),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+        NanaTopBar(
+            title = strings.t("Personal Diary", "Jurnal Pribadi"),
+            subtitle = if (existingJournal?.isDraft == true) {
+                strings.t("Draft recovered", "Draf tersimpan")
+            } else {
+                strings.t("A page for today", "Halaman hari ini")
+            },
+            onBack = { if (hasUnsavedChanges) showDiscardConfirm = true else onBack() },
+            actions = {
+                if (existingJournal != null && onDelete != null) {
+                    NanaIconAction(
+                        icon = Icons.Rounded.DeleteOutline,
+                        label = "Delete",
+                        onClick = { showDeleteConfirm = true },
+                        tint = MaterialTheme.colorScheme.error
                     )
-                    if (existingJournal?.isDraft == true) {
-                        Text(
-                            strings.t("Draft recovered • Unsaved stories stay safe", "Draf tersimpan"),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.primary,
-                            fontStyle = FontStyle.Italic
-                        )
-                    }
                 }
             }
-            if (existingJournal != null && onDelete != null) {
-                IconButton(onClick = { showDeleteConfirm = true }) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
-                }
-            }
-        }
+        )
 
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Date & Time Editorial Stamp
             item {
@@ -226,11 +215,7 @@ fun JournalEditorScreen(
             // Expressive Mood Selector
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        strings.t("Mood Check-In", "Suasana Hati"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    NanaSectionLabel(strings.t("Mood Check-In", "Suasana Hati"))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -266,10 +251,10 @@ fun JournalEditorScreen(
             // Editorial Writing Canvas
             item {
                 Surface(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = palette.cardShape(),
                     color = palette.surface,
                     border = BorderStroke(1.dp, palette.outline),
-                    tonalElevation = 1.dp
+                    tonalElevation = 0.dp
                 ) {
                     Column(
                         modifier = Modifier.padding(18.dp),
@@ -281,11 +266,15 @@ fun JournalEditorScreen(
                             placeholder = {
                                 Text(
                                     strings.t("Give today's page a title...", "Beri judul halaman hari ini..."),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = FrauncesFontFamily),
+                                    color = palette.onSurfaceMuted
                                 )
                             },
-                            textStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            textStyle = MaterialTheme.typography.headlineSmall.copy(
+                                fontFamily = FrauncesFontFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                color = palette.onBackground
+                            ),
                             colors = TextFieldDefaults.colors(
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
@@ -321,8 +310,8 @@ fun JournalEditorScreen(
 
             // Gratitude, Highlights, Reflections Sections
             item {
-                NanaCard(containerColor = palette.tagPink.copy(alpha = 0.14f)) {
-                    Text("🌸 ${strings.t("Gratitude", "Rasa Syukur")}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                NanaCard(containerColor = palette.tagPink.copy(alpha = 0.14f), accentStripeColor = palette.tagPink) {
+                    NanaSectionLabel(strings.t("Gratitude", "Rasa Syukur"))
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = gratitude,
@@ -336,8 +325,8 @@ fun JournalEditorScreen(
             }
 
             item {
-                NanaCard(containerColor = palette.tagPeach.copy(alpha = 0.14f)) {
-                    Text("✨ ${strings.t("Highlights of the Day", "Momen Terbaik Hari Ini")}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                NanaCard(containerColor = palette.tagPeach.copy(alpha = 0.14f), accentStripeColor = palette.tagPeach) {
+                    NanaSectionLabel(strings.t("Highlights of the Day", "Momen Terbaik Hari Ini"))
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = highlights,
@@ -351,8 +340,8 @@ fun JournalEditorScreen(
             }
 
             item {
-                NanaCard(containerColor = palette.tagLavender.copy(alpha = 0.14f)) {
-                    Text("💭 ${strings.t("Personal Reflections", "Refleksi Pribadi")}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                NanaCard(containerColor = palette.tagLavender.copy(alpha = 0.14f), accentStripeColor = palette.tagLavender) {
+                    NanaSectionLabel(strings.t("Personal Reflections", "Refleksi Pribadi"))
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
                         value = reflection,
@@ -373,7 +362,10 @@ fun JournalEditorScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(strings.t("Memory Snapshot", "Foto Kenangan"), style = MaterialTheme.typography.titleMedium)
+                        NanaSectionLabel(
+                            strings.t("Memory Snapshot", "Foto Kenangan"),
+                            modifier = Modifier.weight(1f)
+                        )
                         OutlinedButton(
                             onClick = {
                                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -413,7 +405,7 @@ fun JournalEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(strings.t("Tags", "Tag"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Tags", "Tag"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(

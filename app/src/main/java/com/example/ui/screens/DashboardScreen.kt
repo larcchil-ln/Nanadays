@@ -3,7 +3,6 @@ package com.example.ui.screens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -13,26 +12,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.data.local.*
 import com.example.ui.NanaUiState
@@ -40,7 +37,6 @@ import com.example.ui.components.*
 import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
 import com.example.ui.theme.MonoFontFamily
-import com.example.ui.theme.ThemeDesignStyle
 import com.example.util.DateUtils
 import com.example.util.LocalNanaStrings
 import com.example.util.ProductivityIntelligence
@@ -128,223 +124,156 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .testTag("dashboard_list"),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 100.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 1. Nunu Hero Welcome Banner matching mockup
+        // Greeting header
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        DateUtils.formatFullDate(today, lang).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
+                        color = palette.onSurfaceMuted
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "${strings.greetingForHour(DateUtils.currentHour())}, ${state.preferences.userName}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontFamily = FrauncesFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.onBackground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        strings.quoteForDay(today),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.onSurfaceMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                BadgedBox(
+                    badge = {
+                        if (activeRemindersCount > 0) {
+                            Badge(containerColor = palette.primary) {
+                                Text("$activeRemindersCount", color = Color.White)
+                            }
+                        }
+                    }
+                ) {
+                    IconButton(onClick = onOpenReminders) {
+                        Icon(
+                            Icons.Rounded.NotificationsNone,
+                            contentDescription = strings.t("Reminders", "Pengingat"),
+                            tint = palette.onBackground
+                        )
+                    }
+                }
+                IconButton(onClick = onOpenCreateMenu) {
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = strings.t("Create", "Buat"),
+                        tint = palette.onBackground
+                    )
+                }
+            }
+        }
+
+        // Today progress
         item {
             Surface(
+                onClick = onNavigateStats,
                 shape = palette.cardShape(),
-                color = Color.Transparent,
-                border = BorderStroke(1.2.dp, palette.outline.copy(alpha = 0.75f)),
+                color = palette.surface,
+                border = BorderStroke(1.dp, palette.outline),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box(
-                    modifier = Modifier.background(
-                        Brush.verticalGradient(
-                            when (palette.designStyle) {
-                                ThemeDesignStyle.SOFT_MINIMALIST -> listOf(palette.surface, palette.surfaceVariant.copy(alpha = 0.65f))
-                                ThemeDesignStyle.MIDNIGHT_FOCUS -> listOf(palette.surface, palette.primaryContainer.copy(alpha = 0.55f))
-                                ThemeDesignStyle.PASTEL_GLASS -> listOf(palette.tagPink.copy(alpha = 0.45f), palette.tagBlue.copy(alpha = 0.40f))
-                                else -> listOf(palette.tagPink.copy(alpha = 0.48f), palette.tagCream.copy(alpha = 0.52f))
-                            }
-                        )
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        // Top Branding Bar + Notification Bell
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column {
-                                Text(
-                                    "NanaDay ✿",
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontFamily = FrauncesFontFamily,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    strings.t("Small steps, big dreams ♡", "Langkah kecil, mimpi besar ♡"),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                BadgedBox(
-                                    badge = {
-                                        if (activeRemindersCount > 0) {
-                                            Badge(containerColor = palette.primary) {
-                                                Text("$activeRemindersCount", color = Color.White)
-                                            }
-                                        }
-                                    }
-                                ) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = palette.surface.copy(alpha = 0.85f),
-                                        border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.7f)),
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .clip(CircleShape)
-                                            .clickable(onClick = onOpenReminders)
-                                            .testTag("dashboard_bell_btn")
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            NanaSvgIcon(
-                                                kind = NanaIconKind.BELL,
-                                                size = 22.dp,
-                                                tint = palette.onBackground
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Greeting + Nunu Mascot
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "${strings.greetingForHour(DateUtils.currentHour())}, ${state.preferences.userName}!",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    strings.quoteForDay(today),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    DateUtils.formatFullDate(today, lang),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = palette.primary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                            if (palette.designStyle != ThemeDesignStyle.SOFT_MINIMALIST) {
-                                Spacer(modifier = Modifier.width(10.dp))
-                                NunuMascot(
-                                    mood = if (completedActivities > 0 && completedActivities == totalActivities) NunuMood.CHEER else NunuMood.HAPPY,
-                                    size = 92.dp
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 2. Asymmetric Bento: Circular Progress Ring + 4 Summary Counter Pills
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                NanaCard(
-                    modifier = Modifier.weight(0.95f),
-                    onClick = onNavigateStats
-                ) {
-                    Column(
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(104.dp)) {
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val strokeW = 11.dp.toPx()
-                                val pad = strokeW / 2f
-                                drawArc(
-                                    color = palette.surfaceVariant,
-                                    startAngle = 0f,
-                                    sweepAngle = 360f,
-                                    useCenter = false,
-                                    topLeft = Offset(pad, pad),
-                                    size = Size(size.width - strokeW, size.height - strokeW),
-                                    style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                                )
-                                drawArc(
-                                    color = palette.primary,
-                                    startAngle = -90f,
-                                    sweepAngle = 360f * animatedProgress,
-                                    useCenter = false,
-                                    topLeft = Offset(pad, pad),
-                                    size = Size(size.width - strokeW, size.height - strokeW),
-                                    style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    "$completedActivities/$totalActivities",
-                                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = MonoFontFamily),
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    strings.t("Today", "Aktivitas\nHari Ini"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            strings.t("Today", "Hari ini").uppercase(),
+                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
+                            color = palette.onSurfaceMuted
+                        )
+                        Text(
+                            "${strings.t("Score", "Skor")} $dailyScore",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.onSurfaceMuted
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             "${(animatedProgress * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = MonoFontFamily),
-                            color = palette.primary,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.displaySmall,
+                            fontFamily = FrauncesFontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            color = palette.onBackground
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            strings.t(
+                                "$completedActivities of $totalActivities activities",
+                                "$completedActivities dari $totalActivities aktivitas"
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.onSurfaceMuted,
+                            modifier = Modifier.padding(bottom = 8.dp)
                         )
                     }
-                }
-
-                Column(
-                    modifier = Modifier.weight(1.25f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    DashCounterRow(
-                        iconKind = NanaIconKind.TASK,
-                        tint = palette.tagPink,
-                        text = "$tasksDoneCount ${strings.t("Tasks done", "Tugas selesai")}",
-                        onClick = { onNavigatePlanner(1) }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    LinearProgressIndicator(
+                        progress = { animatedProgress.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(50)),
+                        color = palette.primary,
+                        trackColor = palette.surfaceVariant
                     )
-                    DashCounterRow(
-                        iconKind = NanaIconKind.PLANNER,
-                        tint = palette.tagPeach,
-                        text = "${todaySchedules.size} ${strings.t("Agenda today", "Agenda hari ini")}",
-                        onClick = { onNavigatePlanner(0) }
-                    )
-                    DashCounterRow(
-                        iconKind = NanaIconKind.HABITS,
-                        tint = palette.tagSage,
-                        text = "$habitsUnfinished ${strings.t("Habits left", "Habit tersisa")}",
-                        onClick = onNavigateHabits
-                    )
-                    DashCounterRow(
-                        iconKind = NanaIconKind.GOALS,
-                        tint = palette.tagLavender,
-                        text = "${activeGoals.size} ${strings.t("Goals active", "Goal aktif")}",
-                        onClick = onNavigateGoals
-                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        DashStat(
+                            label = strings.t("Tasks", "Tugas"),
+                            value = "$tasksDoneCount/${todayTasks.size}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        DashStat(
+                            label = strings.t("Agenda", "Agenda"),
+                            value = "${todaySchedules.size}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        DashStat(
+                            label = strings.t("Habits", "Habit"),
+                            value = "$habitsDoneToday/${activeHabits.size}",
+                            modifier = Modifier.weight(1f)
+                        )
+                        DashStat(
+                            label = strings.t("Focus", "Fokus"),
+                            value = "${focusedToday}m",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
 
-        // 3. 4 Pastel Quick-Access Tiles (Journal, Notes, Goals, Explore)
+        // Quick modules
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 QuickModuleTile(
                     iconKind = NanaIconKind.JOURNAL,
@@ -372,7 +301,7 @@ fun DashboardScreen(
                 )
                 QuickModuleTile(
                     iconKind = NanaIconKind.EXPLORE,
-                    label = strings.t("Explore", "Jelajah"),
+                    label = strings.t("More", "Lainnya"),
                     tint = palette.tagLavender,
                     tag = "tile_explore",
                     onClick = onOpenExplore,
@@ -381,270 +310,596 @@ fun DashboardScreen(
             }
         }
 
-        // 4. Overdue rescue prompt if needed
+        // Overdue note
         if (overdueTasks.isNotEmpty()) {
             item {
                 Surface(
                     shape = palette.cardShape(),
-                    color = palette.tagPink.copy(alpha = if (palette.isDarkByDefault) 0.22f else 0.38f),
-                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.45f)),
+                    color = palette.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        NanaSvgIcon(kind = NanaIconKind.SPARKLE, size = 22.dp, tint = palette.primary)
-                        Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "${overdueTasks.size} tugas tertunda",
+                                strings.t(
+                                    "${overdueTasks.size} overdue tasks",
+                                    "${overdueTasks.size} tugas tertunda"
+                                ),
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "Pindahkan ke hari ini agar tetap rapi?",
+                                strings.t("Move them to today?", "Pindahkan ke hari ini?"),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = palette.onSurfaceMuted
                             )
                         }
-                        FilledTonalButton(
+                        TextButton(
                             onClick = onRescheduleOverdueToToday,
-                            shape = palette.buttonShape(),
                             modifier = Modifier.testTag("reschedule_overdue_btn")
-                        ) { Text("Jadwalkan") }
-                    }
-                }
-            }
-        }
-
-        // 5. Interactive Mini Calendar Strip
-        item {
-            val miniWeek = remember(miniSelectedDay) { DateUtils.weekEpochDays(miniSelectedDay) }
-            NanaCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        strings.t("Mini Calendar", "Kalender Mini"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Row {
-                        IconButton(onClick = { miniSelectedDay -= 7 }, modifier = Modifier.size(44.dp)) {
-                            Icon(Icons.Rounded.ChevronLeft, contentDescription = "Minggu lalu")
-                        }
-                        IconButton(onClick = { miniSelectedDay += 7 }, modifier = Modifier.size(44.dp)) {
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = "Minggu depan")
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    miniWeek.forEach { d ->
-                        val selected = d == miniSelectedDay
-                        val isToday = d == today
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(
-                                    when {
-                                        selected -> palette.primary
-                                        isToday -> palette.primaryContainer.copy(alpha = 0.6f)
-                                        else -> palette.surfaceVariant.copy(alpha = 0.5f)
-                                    }
-                                )
-                                .clickable { miniSelectedDay = d }
-                                .padding(vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(
-                                DateUtils.dayOfWeekShort(d, lang),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                DateUtils.dayOfMonth(d).toString(),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (selected) Color.White else palette.onBackground
-                            )
+                            Text(strings.t("Move", "Pindahkan"))
                         }
                     }
                 }
             }
         }
 
-        // 6. Asymmetric Row: Today's Agenda Timeline + Jaga Konsistensi Kecil Nunu Card
+        // Quick add row
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                NanaCard(modifier = Modifier.weight(1.35f)) {
+                QuickActionButton(
+                    text = strings.t("Task", "Tugas"),
+                    onClick = onQuickAddTask,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionButton(
+                    text = strings.t("Agenda", "Agenda"),
+                    onClick = onQuickAddSchedule,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionButton(
+                    text = strings.t("Note", "Catatan"),
+                    onClick = onQuickAddNote,
+                    modifier = Modifier.weight(1f)
+                )
+                QuickActionButton(
+                    text = strings.t("Focus", "Fokus"),
+                    onClick = { onOpenFocusTimer(todayTasks.firstOrNull { !it.isCompleted }) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        // Week strip + agenda
+        item {
+            val miniWeek = remember(miniSelectedDay) { DateUtils.weekEpochDays(miniSelectedDay) }
+            Surface(
+                shape = palette.cardShape(),
+                color = palette.surface,
+                border = BorderStroke(1.dp, palette.outline),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(-7L, 0L, 7L).forEach { offset ->
+                                val d = today + offset
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(7.dp))
+                                        .clickable { miniSelectedDay = d }
+                                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        when (offset) {
+                                            -7L -> strings.t("Prev", "Sebelum")
+                                            0L -> strings.t("This week", "Minggu ini")
+                                            else -> strings.t("Next", "Berikut")
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (d == miniSelectedDay) palette.onBackground else palette.onSurfaceMuted
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            strings.t("All", "Semua"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clickable { onNavigatePlanner(0) }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        miniWeek.forEach { d ->
+                            val selected = d == miniSelectedDay
+                            val isToday = d == today
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { miniSelectedDay = d }
+                                    .padding(vertical = 4.dp)
+                            ) {
+                                Text(
+                                    DateUtils.dayOfWeekShort(d, lang).uppercase(),
+                                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.4.sp),
+                                    color = palette.onSurfaceMuted
+                                )
+                                Spacer(modifier = Modifier.height(5.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(30.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            when {
+                                                selected -> palette.primary
+                                                isToday -> palette.primaryContainer
+                                                else -> Color.Transparent
+                                            }
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        DateUtils.dayOfMonth(d).toString(),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (selected || isToday) FontWeight.SemiBold else FontWeight.Normal,
+                                        color = when {
+                                            selected -> Color.White
+                                            isToday -> palette.onBackground
+                                            else -> palette.onSurfaceMuted
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+                    NanaHairline()
+                    Spacer(modifier = Modifier.height(6.dp))
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            if (miniSelectedDay == today) strings.t("Today's Agenda", "Agenda Hari Ini")
+                            if (miniSelectedDay == today) strings.t("Agenda", "Agenda")
                             else DateUtils.formatCompactDate(miniSelectedDay, lang),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            strings.t("All >", "Semua >"),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = palette.primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable { onNavigatePlanner(0) }
+                            "${daySchedules.size}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.onSurfaceMuted
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+
                     if (daySchedules.isEmpty()) {
                         Text(
-                            strings.t("No agenda yet. Tap to add!", "Belum ada agenda. Ketuk tambah!"),
+                            strings.t("Nothing scheduled. Tap to add.", "Belum ada jadwal. Ketuk untuk tambah."),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clickable(onClick = onQuickAddSchedule)
+                            color = palette.onSurfaceMuted,
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .clickable(onClick = onQuickAddSchedule)
                         )
                     } else {
-                        daySchedules.take(4).forEach { sched ->
+                        daySchedules.take(4).forEachIndexed { index, sched ->
+                            if (index > 0) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                NanaHairline()
+                            }
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
+                                    .padding(top = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(colorForTagKey(sched.colorKey))
+                                Text(
+                                    DateUtils.formatTime(sched.startHour, sched.startMinute),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
+                                    color = palette.onSurfaceMuted,
+                                    modifier = Modifier.width(46.dp)
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "${DateUtils.formatTime(sched.startHour, sched.startMinute)} • ${sched.title}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        sched.title,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
                                         textDecoration = if (sched.isCompleted) TextDecoration.LineThrough else null,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                Checkbox(
+                                AnimatedCuteCheckbox(
                                     checked = sched.isCompleted,
-                                    onCheckedChange = { onToggleSchedule(sched) },
-                                    modifier = Modifier.size(26.dp)
+                                    accentColor = colorForTagKey(sched.colorKey),
+                                    onToggle = { onToggleSchedule(sched) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Tasks today
+        item {
+            Surface(
+                shape = palette.cardShape(),
+                color = palette.surface,
+                border = BorderStroke(1.dp, palette.outline),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            strings.t("Tasks", "Tugas"),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            strings.t("See all", "Lihat semua"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clickable { onNavigatePlanner(1) }
+                        )
+                    }
+                    if (todayTasks.isEmpty()) {
+                        Text(
+                            strings.t("No tasks for today.", "Belum ada tugas hari ini."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.onSurfaceMuted,
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .clickable(onClick = onQuickAddTask)
+                        )
+                    } else {
+                        todayTasks.take(5).forEachIndexed { index, task ->
+                            if (index > 0) {
+                                Spacer(modifier = Modifier.height(2.dp))
+                                NanaHairline()
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { onOpenTaskDetail(task) },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AnimatedCuteCheckbox(
+                                    checked = task.isCompleted,
+                                    accentColor = colorForTagKey(task.colorKey),
+                                    onToggle = { onToggleTask(task) }
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        task.title,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        strings.categoryLabel(task.category),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.onSurfaceMuted
+                                    )
+                                }
+                                Icon(
+                                    Icons.Rounded.ChevronRight,
+                                    contentDescription = null,
+                                    tint = palette.onSurfaceMuted,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Habits
+        item {
+            Surface(
+                shape = palette.cardShape(),
+                color = palette.surface,
+                border = BorderStroke(1.dp, palette.outline),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            strings.t("Habits", "Kebiasaan"),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "$habitsDoneToday/${activeHabits.size}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.onSurfaceMuted
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    if (activeHabits.isEmpty()) {
+                        Text(
+                            strings.t("Start your first daily habit.", "Mulai kebiasaan harian pertamamu."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.onSurfaceMuted,
+                            modifier = Modifier.clickable(onClick = onNavigateHabits)
+                        )
+                    } else {
+                        activeHabits.take(4).forEachIndexed { index, habit ->
+                            val done = state.habitLogs.any { it.habitId == habit.id && it.epochDay == today && it.completed }
+                            if (index > 0) {
+                                Spacer(modifier = Modifier.height(2.dp))
+                                NanaHairline()
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(RoundedCornerShape(9.dp))
+                                        .background(colorForTagKey(habit.colorKey).copy(alpha = 0.30f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(habit.emoji, style = MaterialTheme.typography.bodyMedium)
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    habit.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                AnimatedCuteCheckbox(
+                                    checked = done,
+                                    accentColor = colorForTagKey(habit.colorKey),
+                                    onToggle = { onToggleHabitToday(habit.id, today, done) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Journal + notes preview
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    onClick = onNavigateJournal,
+                    shape = palette.cardShape(),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.outline),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        NanaSectionLabel(
+                            text = strings.t("Journal", "Jurnal"),
+                            trailing = {
+                                Text(
+                                    "${state.journals.size}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.onSurfaceMuted
+                                )
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        if (recentJournal == null) {
+                            Text(
+                                strings.t("Write about today.", "Tulis tentang hari ini."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.onSurfaceMuted
+                            )
+                        } else {
+                            Text(
+                                "${recentJournal.moodEmoji} ${recentJournal.title.ifBlank { recentJournal.content }}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                DateUtils.formatCompactDate(recentJournal.dateEpochDay, lang),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.onSurfaceMuted
+                            )
+                            recentJournal.photoPath?.let { p ->
+                                Spacer(modifier = Modifier.height(8.dp))
+                                AsyncImage(
+                                    model = File(p),
+                                    contentDescription = "Foto jurnal",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(64.dp)
+                                        .clip(RoundedCornerShape(8.dp))
                                 )
                             }
                         }
                     }
                 }
 
-                // Right Nunu Consistency + Focus Launcher Card
-                NanaCard(
-                    modifier = Modifier.weight(0.9f),
-                    containerColor = palette.tagCream.copy(alpha = if (palette.isDarkByDefault) 0.16f else 0.55f),
-                    onClick = { onOpenFocusTimer(todayTasks.firstOrNull { !it.isCompleted }) }
+                Surface(
+                    onClick = onNavigateNotes,
+                    shape = palette.cardShape(),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.outline),
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            strings.t("Keep Small\nConsistency", "Jaga\nKonsistensi Kecil"),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontFamily = FrauncesFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        NanaSectionLabel(
+                            text = strings.t("Notes", "Catatan"),
+                            trailing = {
+                                Icon(
+                                    Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    tint = palette.onSurfaceMuted,
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clickable(onClick = onQuickAddNote)
+                                )
+                            }
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        NunuMascot(mood = NunuMood.COZY, size = 70.dp)
-                        Spacer(modifier = Modifier.height(6.dp))
-                        CategoryPill(
-                            text = "Skor $dailyScore • Focus ${focusedToday}m",
-                            color = palette.tagPeach
+                        Spacer(modifier = Modifier.height(8.dp))
+                        if (quickNotes.isEmpty()) {
+                            Text(
+                                strings.t("Capture an idea.", "Simpan sebuah ide."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.onSurfaceMuted
+                            )
+                        } else {
+                            quickNotes.forEachIndexed { index, n ->
+                                if (index > 0) Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    "· ${n.title.ifBlank { n.content }}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.onBackground.copy(alpha = 0.82f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Goals
+        item {
+            if (activeGoals.isNotEmpty()) {
+                val topGoal = activeGoals.first()
+                Surface(
+                    onClick = onNavigateGoals,
+                    shape = palette.cardShape(),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.outline),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            NanaSectionLabel(
+                                text = strings.t("Goal progress", "Progres goal"),
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                "${topGoal.progressPercent}%",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = palette.primary
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            topGoal.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        topGoal.deadlineEpochDay?.let { dl ->
+                            Text(
+                                strings.t(
+                                    "Target ${DateUtils.formatShortDate(dl, lang)}",
+                                    "Target ${DateUtils.formatShortDate(dl, lang)}"
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.onSurfaceMuted
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = { (topGoal.progressPercent / 100f).coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(50)),
+                            color = colorForTagKey(topGoal.colorKey),
+                            trackColor = palette.surfaceVariant
                         )
                     }
                 }
             }
         }
 
-        // 7. Unfinished Habits & Habit Hari Ini
-        item {
-            NanaCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+        // Starter packs for a brand-new user
+        if (todaySchedules.isEmpty() && state.habits.isEmpty() && state.tasks.isEmpty()) {
+            item {
+                Surface(
+                    shape = palette.cardShape(),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.outline),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        strings.t("Habits Today", "Habit Hari Ini"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        strings.t("See all >", "Lihat semua >"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = palette.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(onClick = onNavigateHabits)
-                    )
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                if (activeHabits.isEmpty()) {
-                    Text(
-                        strings.t("Tap here to build your first daily habit.", "Ketuk di sini untuk membuat habit pertamamu."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.clickable(onClick = onNavigateHabits)
-                    )
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        activeHabits.forEach { habit ->
-                            val done = state.habitLogs.any { it.habitId == habit.id && it.epochDay == today && it.completed }
-                            val tagColor = colorForTagKey(habit.colorKey)
-                            Surface(
-                                shape = palette.cardShape(),
-                                color = if (done) tagColor.copy(alpha = 0.40f) else palette.surfaceVariant.copy(alpha = 0.7f),
-                                border = BorderStroke(1.dp, if (done) tagColor else palette.outline.copy(alpha = 0.5f)),
-                                modifier = Modifier
-                                    .clip(palette.cardShape())
-                                    .nanaBounceClick { onToggleHabitToday(habit.id, today, done) }
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            strings.t("Start with a routine", "Mulai dengan rutinitas"),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            strings.t("Pick a ready-made pack, then edit it.", "Pilih paket siap pakai, lalu edit."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.onSurfaceMuted
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                "MORNING" to strings.t("Morning", "Pagi"),
+                                "STUDY" to strings.t("Study", "Belajar"),
+                                "SELFCARE" to strings.t("Self-care", "Perawatan diri")
+                            ).forEach { (key, label) ->
+                                OutlinedButton(
+                                    onClick = { onApplyRoutinePack(key) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
-                                    Text(habit.emoji, style = MaterialTheme.typography.titleLarge)
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        habit.name,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        if (done) "Selesai ✓" else "Ketuk",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (done) palette.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Text(label, style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
@@ -652,286 +907,65 @@ fun DashboardScreen(
                 }
             }
         }
-
-        // 8. Goals Progress Card
-        item {
-            NanaCard(onClick = onNavigateGoals) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        strings.t("Goal Progress", "Progres Goals"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        strings.t("Manage >", "Lihat semua >"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = palette.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                val topGoal = activeGoals.firstOrNull() ?: state.planGoals.firstOrNull()
-                if (topGoal == null) {
-                    Text(
-                        strings.t("Set a short-term or yearly goal with milestones.", "Buat target mingguan, bulanan, atau impian tahunanmu."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(topGoal.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            topGoal.deadlineEpochDay?.let { dl ->
-                                Text(
-                                    "Target: ${DateUtils.formatShortDate(dl, lang)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        Text(
-                            "${topGoal.progressPercent}%",
-                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = MonoFontFamily),
-                            fontWeight = FontWeight.Bold,
-                            color = palette.primary
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { (topGoal.progressPercent / 100f).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                        color = colorForTagKey(topGoal.colorKey),
-                        trackColor = palette.surfaceVariant
-                    )
-                }
-            }
-        }
-
-        // 9. Starter Packs if brand new user
-        if (todaySchedules.isEmpty() && state.habits.isEmpty() && state.tasks.isEmpty()) {
-            item {
-                NanaCard(containerColor = palette.tagSage.copy(alpha = if (palette.isDarkByDefault) 0.16f else 0.30f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NanaSvgIcon(kind = NanaIconKind.SPARKLE, size = 18.dp)
-                        Text(
-                            strings.t("Starter Routine Packs", "Paket Rutinitas Siap Pakai"),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        AssistChip(onClick = { onApplyRoutinePack("MORNING") }, label = { Text("Pagi Produktif") })
-                        AssistChip(onClick = { onApplyRoutinePack("STUDY") }, label = { Text("Fokus Belajar") })
-                        AssistChip(onClick = { onApplyRoutinePack("SELFCARE") }, label = { Text("Self-Care Malam") })
-                    }
-                }
-            }
-        }
-
-        // 10. Two-Column Quick Journal + Quick Notes Cards matching mockup
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                NanaCard(
-                    modifier = Modifier.weight(1f),
-                    onClick = onNavigateJournal
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Jurnal Terbaru", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        Text("${state.journals.size}", style = MaterialTheme.typography.labelSmall, color = palette.primary)
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    if (recentJournal == null) {
-                        Text(
-                            "Ceritakan perasaanmu hari ini bersama Nunu.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        Text(
-                            "${recentJournal.moodEmoji} ${DateUtils.formatCompactDate(recentJournal.dateEpochDay, lang)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.primary
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            recentJournal.title.ifBlank { recentJournal.content },
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        recentJournal.photoPath?.let { p ->
-                            Spacer(modifier = Modifier.height(6.dp))
-                            AsyncImage(
-                                model = File(p),
-                                contentDescription = "Foto jurnal",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(10.dp))
-                            )
-                        }
-                    }
-                }
-
-                NanaCard(
-                    modifier = Modifier.weight(1f),
-                    onClick = onNavigateNotes
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Catatan Cepat", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        NanaSvgIcon(kind = NanaIconKind.ADD, size = 18.dp, tint = palette.primary, modifier = Modifier.clickable(onClick = onQuickAddNote))
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    if (quickNotes.isEmpty()) {
-                        Text(
-                            "Simpan ide, checklist, atau catatan penting.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        quickNotes.forEach { n ->
-                            Text(
-                                "• ${n.title.ifBlank { n.content }}",
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(vertical = 1.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // 11. Tambah Aktivitas CTA + Tugas Hari Ini Ringkas
-        item {
-            NanaCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        strings.t("Recent Tasks", "Ringkasan Tugas Hari Ini"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FilledTonalButton(
-                        onClick = onOpenCreateMenu,
-                        shape = palette.buttonShape(),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
-                        NanaSvgIcon(kind = NanaIconKind.ADD, size = 16.dp, tint = palette.onBackground)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(strings.t("Add Activity", "Tambah Aktivitas"))
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                if (todayTasks.isEmpty()) {
-                    Text(
-                        strings.t("All tasks for today are done! Tap Add Activity to start.", "Semua tugas hari ini beres! Ketuk Tambah Aktivitas untuk mulai."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.clickable(onClick = onQuickAddTask)
-                    )
-                } else {
-                    todayTasks.take(4).forEach { task ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { onOpenTaskDetail(task) }
-                                .padding(vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AnimatedCuteCheckbox(
-                                checked = task.isCompleted,
-                                accentColor = colorForTagKey(task.colorKey),
-                                onToggle = { onToggleTask(task) }
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    task.title,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    "${strings.priorityLabel(normalizePriority(task.priority))} • ${strings.categoryLabel(task.category)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-        }
-
-        item { Spacer(modifier = Modifier.height(84.dp)) }
     }
 }
 
 @Composable
-private fun DashCounterRow(
-    iconKind: NanaIconKind,
-    tint: Color,
+private fun DashStat(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalNanaPalette.current
+    Column(modifier = modifier) {
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = palette.onBackground
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.onSurfaceMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun QuickActionButton(
     text: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalNanaPalette.current
     Surface(
-        shape = palette.cardShape(),
-        color = palette.surface.copy(alpha = if (palette.useGlassSurface) 0.72f else 0.96f),
-        border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.75f)),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(palette.cardShape())
-            .nanaBounceClick(onClick)
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, palette.outline),
+        modifier = modifier
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            modifier = Modifier.padding(vertical = 9.dp),
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(tint.copy(alpha = if (palette.isDarkByDefault) 0.35f else 0.65f)),
-                contentAlignment = Alignment.Center
-            ) {
-                NanaSvgIcon(kind = iconKind, size = 16.dp, tint = palette.onBackground, accentFill = tint)
-            }
-            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                Icons.Rounded.Add,
+                contentDescription = null,
+                tint = palette.onSurfaceMuted,
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(modifier = Modifier.width(3.dp))
             Text(
                 text,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.labelMedium,
+                color = palette.onBackground,
+                maxLines = 1
             )
-            Icon(Icons.Rounded.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -947,29 +981,36 @@ private fun QuickModuleTile(
 ) {
     val palette = LocalNanaPalette.current
     Surface(
+        onClick = onClick,
         shape = palette.cardShape(),
-        color = tint.copy(alpha = if (palette.isDarkByDefault) 0.22f else 0.45f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.7f)),
-        modifier = modifier
-            .clip(palette.cardShape())
-            .nanaBounceClick(onClick)
-            .testTag(tag)
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.outline),
+        modifier = modifier.testTag(tag)
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = palette.surface.copy(alpha = 0.9f),
-                modifier = Modifier.size(38.dp)
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(tint.copy(alpha = 0.32f)),
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    NanaSvgIcon(kind = iconKind, size = 22.dp, tint = palette.onBackground, accentFill = tint)
-                }
+                NanaSvgIcon(kind = iconKind, size = 18.dp, tint = palette.onBackground, accentFill = tint)
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = palette.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

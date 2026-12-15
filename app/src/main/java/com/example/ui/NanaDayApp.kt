@@ -824,30 +824,14 @@ private fun NanaBottomBar(
     val strings = LocalNanaStrings.current
     val style = palette.designStyle
 
-    val barShape = when (style) {
-        ThemeDesignStyle.SOFT_MINIMALIST -> RoundedCornerShape(0.dp)
-        ThemeDesignStyle.PASTEL_GLASS -> RoundedCornerShape(28.dp)
-        ThemeDesignStyle.COZY_JOURNAL -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-        ThemeDesignStyle.MIDNIGHT_FOCUS -> RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
-        ThemeDesignStyle.KAWAII_DREAM -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    }
-    val outerPadding = if (style == ThemeDesignStyle.PASTEL_GLASS) {
-        PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-    } else {
-        PaddingValues(0.dp)
-    }
-    val barBg = when (style) {
-        ThemeDesignStyle.PASTEL_GLASS -> palette.surface.copy(alpha = 0.86f)
-        ThemeDesignStyle.MIDNIGHT_FOCUS -> palette.surface
-        else -> palette.surface.copy(alpha = 0.96f)
-    }
+    val outerPadding = PaddingValues(0.dp)
+    val barBg = palette.surface
 
     Surface(
         color = barBg,
-        tonalElevation = if (style == ThemeDesignStyle.SOFT_MINIMALIST) 0.dp else 6.dp,
-        shadowElevation = if (style == ThemeDesignStyle.SOFT_MINIMALIST) 0.dp else 10.dp,
-        shape = barShape,
-        border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.7f)),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, palette.outline),
         modifier = Modifier
             .fillMaxWidth()
             .padding(outerPadding)
@@ -874,24 +858,13 @@ private fun NanaBottomBar(
                 tag = "nav_planner",
                 onClick = onNavigatePlanner
             )
-            // Center Create Button styled per ThemeDesignStyle
-            val centerShape = when (style) {
-                ThemeDesignStyle.SOFT_MINIMALIST -> RoundedCornerShape(14.dp)
-                ThemeDesignStyle.COZY_JOURNAL -> RoundedCornerShape(18.dp)
-                ThemeDesignStyle.MIDNIGHT_FOCUS -> RoundedCornerShape(18.dp)
-                else -> CircleShape
-            }
+            // Center Create Button: single solid accent, no gradient
+            val centerShape = RoundedCornerShape(14.dp)
             Box(
                 modifier = Modifier
-                    .size(52.dp)
-                    .shadow(if (style == ThemeDesignStyle.MIDNIGHT_FOCUS) 8.dp else 4.dp, centerShape)
+                    .size(46.dp)
                     .clip(centerShape)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(palette.primary, palette.secondary.copy(alpha = 0.85f))
-                        )
-                    )
-                    .border(2.dp, Color.White.copy(alpha = 0.65f), centerShape)
+                    .background(palette.primary)
                     .clickable(onClick = onCreateClick)
                     .testTag("nav_create"),
                 contentAlignment = Alignment.Center

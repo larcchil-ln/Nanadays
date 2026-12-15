@@ -4,22 +4,21 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
 import com.example.util.LocalNanaStrings
 
@@ -41,7 +40,7 @@ fun CreateActivitySheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = palette.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     ) {
         Column(
             modifier = Modifier
@@ -49,114 +48,83 @@ fun CreateActivitySheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            // Cozy Nunu Header Banner matching mockup
-            Surface(
-                shape = palette.cardShape(),
-                color = Color.Transparent,
-                border = BorderStroke(1.2.dp, palette.outline.copy(alpha = 0.7f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    palette.tagPink.copy(alpha = if (palette.isDarkByDefault) 0.25f else 0.55f),
-                                    palette.tagCream.copy(alpha = if (palette.isDarkByDefault) 0.20f else 0.60f)
-                                )
-                            )
-                        )
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                strings.t("Create New", "Tambah Baru"),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                strings.t(
-                                    "Pick what you'd like to plan next:",
-                                    "Pilih jenis aktivitas yang ingin kamu buat:"
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        NunuMascot(mood = NunuMood.HAPPY, size = 68.dp)
-                    }
-                }
-            }
+            Text(
+                strings.t("New entry", "Entri baru").uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp),
+                color = palette.onSurfaceMuted
+            )
+            Text(
+                strings.t("What do you want to add?", "Mau tambah apa?"),
+                style = MaterialTheme.typography.headlineSmall,
+                fontFamily = FrauncesFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                color = palette.onBackground
+            )
+            Spacer(modifier = Modifier.height(12.dp))
 
-            CreateMenuOptionCard(
+            CreateMenuOptionRow(
                 iconKind = NanaIconKind.TASK,
-                title = strings.t("New Task", "Task Baru"),
-                subtitle = strings.t("Create task, subtasks, priority & alarm", "Buat tugas baru dengan prioritas & alarm"),
+                title = strings.t("Task", "Tugas"),
+                subtitle = strings.t("To-do with priority and reminder", "Tugas dengan prioritas dan pengingat"),
                 tint = palette.tagPink,
                 tag = "create_option_task",
                 onClick = { onDismiss(); onCreateTask() }
             )
-
-            CreateMenuOptionCard(
+            NanaHairline()
+            CreateMenuOptionRow(
                 iconKind = NanaIconKind.SCHEDULE,
-                title = strings.t("New Schedule", "Schedule Baru"),
-                subtitle = strings.t("Plan daily timeline & location alert", "Buat agenda terjadwal di timeline harian"),
+                title = strings.t("Schedule", "Jadwal"),
+                subtitle = strings.t("Time block on your daily timeline", "Blok waktu di timeline harian"),
                 tint = palette.tagPeach,
                 tag = "create_option_schedule",
                 onClick = { onDismiss(); onCreateSchedule() }
             )
-
-            CreateMenuOptionCard(
+            NanaHairline()
+            CreateMenuOptionRow(
                 iconKind = NanaIconKind.HABITS,
-                title = strings.t("New Habit", "Habit Baru"),
-                subtitle = strings.t("Build daily routines & keep streaks alive", "Buat kebiasaan baru & kumpulkan streak"),
+                title = strings.t("Habit", "Kebiasaan"),
+                subtitle = strings.t("Daily routine with a streak", "Rutinitas harian dengan streak"),
                 tint = palette.tagSage,
                 tag = "create_option_habit",
                 onClick = { onDismiss(); onCreateHabit() }
             )
-
-            CreateMenuOptionCard(
+            NanaHairline()
+            CreateMenuOptionRow(
                 iconKind = NanaIconKind.JOURNAL,
-                title = strings.t("New Journal", "Journal Baru"),
-                subtitle = strings.t("Capture mood, gratitude & photo memories", "Tulis jurnal harian dengan mood & foto"),
+                title = strings.t("Journal", "Jurnal"),
+                subtitle = strings.t("Mood, gratitude and a photo", "Mood, rasa syukur, dan foto"),
                 tint = palette.tagLavender,
                 tag = "create_option_journal",
                 onClick = { onDismiss(); onCreateJournal() }
             )
-
-            CreateMenuOptionCard(
+            NanaHairline()
+            CreateMenuOptionRow(
                 iconKind = NanaIconKind.NOTES,
-                title = strings.t("New Note", "Note Baru"),
-                subtitle = strings.t("Rich notes with folders, covers & checklist", "Buat catatan baru dengan folder & format rapi"),
+                title = strings.t("Note", "Catatan"),
+                subtitle = strings.t("Free note with folders and checklists", "Catatan bebas dengan folder dan checklist"),
                 tint = palette.tagCream,
                 tag = "create_option_note",
                 onClick = { onDismiss(); onCreateNote() }
             )
-
-            CreateMenuOptionCard(
+            NanaHairline()
+            CreateMenuOptionRow(
                 iconKind = NanaIconKind.GOALS,
-                title = strings.t("New Goal", "Goal Baru"),
-                subtitle = strings.t("Set milestones, steps & vision board", "Buat tujuan jangka pendek hingga tahunan"),
+                title = strings.t("Goal", "Goal"),
+                subtitle = strings.t("Target with milestones", "Target dengan tahapan"),
                 tint = palette.tagBlue,
                 tag = "create_option_goal",
                 onClick = { onDismiss(); onCreateGoal() }
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun CreateMenuOptionCard(
+private fun CreateMenuOptionRow(
     iconKind: NanaIconKind,
     title: String,
     subtitle: String,
@@ -165,43 +133,38 @@ private fun CreateMenuOptionCard(
     onClick: () -> Unit
 ) {
     val palette = LocalNanaPalette.current
-    Surface(
-        shape = palette.cardShape(),
-        color = tint.copy(alpha = if (palette.isDarkByDefault) 0.20f else 0.36f),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.65f)),
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(palette.cardShape())
+            .clip(RoundedCornerShape(10.dp))
             .nanaBounceClick(onClick)
             .testTag(tag)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(tint.copy(alpha = 0.30f)),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(palette.surface.copy(alpha = 0.85f)),
-                contentAlignment = Alignment.Center
-            ) {
-                NanaSvgIcon(kind = iconKind, size = 24.dp, tint = palette.onBackground, accentFill = tint)
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            NanaSvgIcon(kind = iconKind, size = 20.dp, tint = palette.onBackground, accentFill = tint)
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.onSurfaceMuted
             )
         }
+        Icon(
+            Icons.Rounded.ChevronRight,
+            contentDescription = null,
+            tint = palette.onSurfaceMuted,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }

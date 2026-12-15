@@ -14,7 +14,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,12 +35,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.local.JsonListHelper
 import com.example.data.local.NoteEntity
 import com.example.ui.components.*
 import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
-import com.example.ui.theme.MonoFontFamily
 import com.example.util.DateUtils
 import com.example.util.LocalNanaStrings
 import com.example.util.ShareExportPayload
@@ -89,122 +100,110 @@ fun NotesScreen(
         }
     }
 
+    val activeCount = notes.count { !it.isArchived }
+
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = "Kembali")
-                }
-                Column {
-                    Text(
-                        strings.t("Notes", "Catatan"),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontFamily = FrauncesFontFamily
-                    )
-                    Text(
-                        strings.t("${notes.count { !it.isArchived }} active notes", "${notes.count { !it.isArchived }} catatan aktif"),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.onSurfaceMuted
-                    )
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        NanaTopBar(
+            title = strings.t("Notes", "Catatan"),
+            subtitle = strings.t("$activeCount active", "$activeCount aktif"),
+            onBack = onBack,
+            actions = {
                 IconButton(
                     onClick = { isGridMode = !isGridMode },
                     modifier = Modifier.testTag("notes_layout_toggle")
                 ) {
                     Icon(
                         if (isGridMode) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                        contentDescription = if (isGridMode) "Tampilan Daftar" else "Tampilan Grid"
+                        contentDescription = if (isGridMode) "Tampilan Daftar" else "Tampilan Grid",
+                        tint = palette.onBackground,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
-                IconButton(onClick = { showShareDialog = true }, modifier = Modifier.testTag("notes_share_btn")) {
-                    Icon(Icons.Rounded.Share, contentDescription = "Bagikan Catatan")
+                IconButton(
+                    onClick = { showShareDialog = true },
+                    modifier = Modifier.testTag("notes_share_btn")
+                ) {
+                    Icon(
+                        Icons.Rounded.Share,
+                        contentDescription = "Bagikan Catatan",
+                        tint = palette.onBackground,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
-                IconButton(onClick = onCreateNote, modifier = Modifier.testTag("notes_add_btn")) {
-                    Icon(Icons.Rounded.AddCircle, contentDescription = "Catatan Baru", tint = palette.primary)
+                IconButton(
+                    onClick = onCreateNote,
+                    modifier = Modifier.testTag("notes_add_btn")
+                ) {
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = "Catatan Baru",
+                        tint = palette.onBackground,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
-        }
+        )
 
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            OutlinedTextField(
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            NanaSearchField(
                 value = search,
                 onValueChange = { search = it },
-                placeholder = { Text(strings.t("Search notes, subfolder or tags...", "Cari judul, isi, subfolder, atau tag...")) },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (search.isNotEmpty()) {
-                        IconButton(onClick = { search = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Hapus pencarian")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth()
+                placeholder = strings.t("Search notes or tags", "Cari catatan atau tag")
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            NanaSegmented(
+                options = listOf(
+                    strings.t("All", "Semua"),
+                    strings.t("Favorites", "Favorit"),
+                    strings.t("Archive", "Arsip")
+                ),
+                selectedIndex = activeTab,
+                onSelect = { activeTab = it }
+            )
 
-            // Tabs: Semua / Favorit / Arsip
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    0 to strings.t("All (${notes.count { !it.isArchived }})", "Semua (${notes.count { !it.isArchived }})"),
-                    1 to strings.t("Favorites (${notes.count { it.isFavorite && !it.isArchived }})", "Favorit (${notes.count { it.isFavorite && !it.isArchived }})"),
-                    2 to strings.t("Archive (${notes.count { it.isArchived }})", "Arsip (${notes.count { it.isArchived }})")
-                ).forEach { (idx, label) ->
-                    FilterChip(
-                        selected = activeTab == idx,
-                        onClick = { activeTab = idx },
-                        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-
-            // Folder filter
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                folders.forEach { f ->
-                    FilterChip(
-                        selected = selectedFolder == f,
-                        onClick = { selectedFolder = f },
-                        label = {
-                            Text(if (f == "ALL") strings.t("All Folders", "Semua Folder") else "📁 ${strings.categoryLabel(f)}")
-                        }
-                    )
+            if (folders.size > 2) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    folders.forEach { f ->
+                        QuietFilterPill(
+                            label = if (f == "ALL") strings.t("All folders", "Semua folder")
+                            else strings.categoryLabel(f),
+                            selected = selectedFolder == f,
+                            onClick = { selectedFolder = f }
+                        )
+                    }
                 }
             }
 
             if (subfolders.isNotEmpty()) {
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     subfolders.forEach { sf ->
-                        FilterChip(
+                        QuietFilterPill(
+                            label = if (sf == "ALL") strings.t("All subfolders", "Semua subfolder") else sf,
                             selected = selectedSubfolder == sf,
-                            onClick = { selectedSubfolder = sf },
-                            label = { Text(if (sf == "ALL") "Semua Subfolder" else "↳ $sf") }
+                            small = true,
+                            onClick = { selectedSubfolder = sf }
                         )
                     }
                 }
             }
         }
 
+        Spacer(modifier = Modifier.height(4.dp))
+
         if (filtered.isEmpty()) {
-            Box(modifier = Modifier.padding(16.dp)) {
+            Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                 CuteEmptyState(
                     title = when (activeTab) {
                         1 -> strings.t("No favorite notes yet", "Belum ada catatan favorit")
@@ -212,8 +211,8 @@ fun NotesScreen(
                         else -> strings.t("No notes yet", "Belum ada catatan")
                     },
                     subtitle = strings.t(
-                        "Open the creative note studio with formatting, subfolders & autosave.",
-                        "Buka studio catatan kreatif dengan sampul estetik, subfolder & simpan otomatis."
+                        "Notes with headings, checklists and folders. Saved automatically.",
+                        "Catatan dengan judul, checklist, dan folder. Tersimpan otomatis."
                     ),
                     actionLabel = if (activeTab == 2) null else strings.t("New Note", "Catatan Baru"),
                     onAction = if (activeTab == 2) null else onCreateNote
@@ -221,17 +220,16 @@ fun NotesScreen(
             }
         } else if (isGridMode) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 158.dp),
+                columns = GridCells.Adaptive(minSize = 164.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(filtered, key = { it.id }) { note ->
-                    NoteItemCard(
+                    NoteGridCard(
                         note = note,
                         lang = lang,
-                        compact = true,
                         onOpen = { onOpenNote(note) },
                         onTogglePin = { onTogglePin(note) },
                         onToggleFavorite = { onToggleFavorite(note) },
@@ -247,14 +245,13 @@ fun NotesScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(filtered, key = { it.id }) { note ->
-                    NoteItemCard(
+                    NoteListRow(
                         note = note,
                         lang = lang,
-                        compact = false,
                         onOpen = { onOpenNote(note) },
                         onTogglePin = { onTogglePin(note) },
                         onToggleFavorite = { onToggleFavorite(note) },
@@ -287,11 +284,34 @@ fun NotesScreen(
 }
 
 @Composable
-private fun NoteItemCard(
+private fun QuietFilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    small: Boolean = false
+) {
+    val palette = LocalNanaPalette.current
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = if (selected) palette.onBackground else palette.surface,
+        border = if (selected) null else BorderStroke(1.dp, palette.outline),
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Text(
+            label,
+            style = if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+            color = if (selected) palette.surface else palette.onSurfaceMuted,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+        )
+    }
+}
+
+@Composable
+private fun NoteActionsMenu(
     note: NoteEntity,
-    lang: String,
-    compact: Boolean,
-    onOpen: () -> Unit,
     onTogglePin: () -> Unit,
     onToggleFavorite: () -> Unit,
     onToggleArchive: () -> Unit,
@@ -299,169 +319,285 @@ private fun NoteItemCard(
     onDelete: () -> Unit
 ) {
     val strings = LocalNanaStrings.current
-    val palette = LocalNanaPalette.current
-    val tagColor = colorForTagKey(note.colorKey)
-    val checklist = remember(note.checklistJson) { JsonListHelper.parseSubtasks(note.checklistJson) }
-    val wordCount = remember(note.content) {
-        note.content.trim().split(Regex("\\s+")).count { it.isNotBlank() }
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.size(28.dp)) {
+            Icon(
+                Icons.Outlined.MoreHoriz,
+                contentDescription = "Menu catatan",
+                modifier = Modifier.size(18.dp),
+                tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        if (note.isPinned) strings.t("Unpin", "Lepas sematan")
+                        else strings.t("Pin", "Sematkan")
+                    )
+                },
+                leadingIcon = { Icon(Icons.Outlined.PushPin, contentDescription = null) },
+                onClick = { expanded = false; onTogglePin() }
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        if (note.isFavorite) strings.t("Remove favorite", "Hapus favorit")
+                        else strings.t("Add favorite", "Jadikan favorit")
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        if (note.isFavorite) Icons.Rounded.Star else Icons.Outlined.StarOutline,
+                        contentDescription = null
+                    )
+                },
+                onClick = { expanded = false; onToggleFavorite() }
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        if (note.isArchived) strings.t("Restore", "Pulihkan")
+                        else strings.t("Archive", "Arsipkan")
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        if (note.isArchived) Icons.Outlined.Unarchive else Icons.Outlined.Archive,
+                        contentDescription = null
+                    )
+                },
+                onClick = { expanded = false; onToggleArchive() }
+            )
+            DropdownMenuItem(
+                text = { Text(strings.t("Duplicate", "Duplikasi")) },
+                leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                onClick = { expanded = false; onDuplicate() }
+            )
+            DropdownMenuItem(
+                text = { Text(strings.t("Delete", "Hapus")) },
+                leadingIcon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
+                onClick = { expanded = false; onDelete() }
+            )
+        }
     }
+}
+
+@Composable
+private fun NoteMetaRow(note: NoteEntity, lang: String, compact: Boolean) {
+    val palette = LocalNanaPalette.current
+    val strings = LocalNanaStrings.current
+    val checklist = remember(note.checklistJson) { JsonListHelper.parseSubtasks(note.checklistJson) }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CategoryPill(text = strings.categoryLabel(note.folder), color = colorForTagKey(note.colorKey))
+        if (note.subfolder.isNotBlank() && !compact) {
+            Spacer(modifier = Modifier.width(6.dp))
+            CategoryPill(text = note.subfolder, color = palette.tagBlue)
+        }
+        if (checklist.isNotEmpty()) {
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                "${checklist.count { it.done }}/${checklist.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.onSurfaceMuted
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            if (compact) strings.t("Edited", "Diubah") + " " + DateUtils.formatTimestamp(note.updatedAt, lang).substringAfter(", ")
+            else DateUtils.formatTimestamp(note.updatedAt, lang),
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.onSurfaceMuted,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun NoteGridCard(
+    note: NoteEntity,
+    lang: String,
+    onOpen: () -> Unit,
+    onTogglePin: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onToggleArchive: () -> Unit,
+    onDuplicate: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val palette = LocalNanaPalette.current
+    val accent = colorForTagKey(note.colorKey)
+    val checklist = remember(note.checklistJson) { JsonListHelper.parseSubtasks(note.checklistJson) }
 
     Surface(
+        onClick = onOpen,
         shape = palette.cardShape(),
         color = palette.surface,
-        border = BorderStroke(1.2.dp, tagColor.copy(alpha = 0.55f)),
-        shadowElevation = palette.cardElevation,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(palette.cardShape())
-            .clickable(onClick = onOpen)
+        border = BorderStroke(1.dp, palette.outline),
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column {
-            // Cover Style header band
-            when (note.coverStyle) {
-                "PASTEL_BAND" -> Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(10.dp)
-                        .background(tagColor.copy(alpha = 0.72f))
-                )
-                "KAWAII_HEADER" -> Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(tagColor.copy(alpha = 0.24f))
-                        .padding(horizontal = 12.dp, vertical = 5.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        NanaSvgIcon(kind = NanaIconKind.NOTES, size = 14.dp)
-                        Text("Nunu Note", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                    }
-                    NanaSvgIcon(kind = NanaIconKind.SPARKLE, size = 14.dp)
-                }
-                "DOT_GRID" -> Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(tagColor.copy(alpha = 0.14f))
-                        .padding(horizontal = 12.dp, vertical = 3.dp)
-                ) {
-                    Text("• • • • • • • •", style = MaterialTheme.typography.labelSmall, color = tagColor)
-                }
-            }
-
-            Column(modifier = Modifier.padding(if (compact) 12.dp else 14.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        if (note.isPinned) {
-                            Icon(
-                                Icons.Rounded.PushPin,
-                                contentDescription = "Disematkan",
-                                tint = palette.primary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                        }
-                        Text(
-                            note.title,
-                            style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-                            fontFamily = FrauncesFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = if (compact) 2 else 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    IconButton(
-                        onClick = onToggleFavorite,
-                        modifier = Modifier.size(30.dp)
-                    ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(accent.copy(alpha = 0.75f))
+            )
+            Column(modifier = Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)) {
+                Row(verticalAlignment = Alignment.Top) {
+                    if (note.isPinned) {
                         Icon(
-                            if (note.isFavorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                            contentDescription = "Favorit",
-                            tint = if (note.isFavorite) palette.tagCream else palette.onSurfaceMuted,
-                            modifier = Modifier.size(18.dp)
+                            Icons.Outlined.PushPin,
+                            contentDescription = null,
+                            tint = palette.onSurfaceMuted,
+                            modifier = Modifier.padding(top = 4.dp).size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
+                    Text(
+                        note.title.ifBlank { stringPlaceholder() },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontFamily = FrauncesFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(top = 1.dp)
+                    )
+                    if (note.isFavorite) {
+                        Icon(
+                            Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = palette.tertiary,
+                            modifier = Modifier.padding(top = 4.dp).size(14.dp)
                         )
                     }
+                    NoteActionsMenu(
+                        note = note,
+                        onTogglePin = onTogglePin,
+                        onToggleFavorite = onToggleFavorite,
+                        onToggleArchive = onToggleArchive,
+                        onDuplicate = onDuplicate,
+                        onDelete = onDelete
+                    )
                 }
-
                 if (note.content.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         cleanNotePreviewSnippet(note.content),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.onSurfaceMuted,
-                        maxLines = if (compact) 4 else 3,
+                        maxLines = 5,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-
                 if (checklist.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "☑ ${checklist.count { it.done }}/${checklist.size} ${strings.t("items", "checklist")}",
+                        "${checklist.count { it.done }} / ${checklist.size} " + LocalNanaStrings.current.t("done", "selesai"),
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.primary
                     )
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CategoryPill(text = strings.categoryLabel(note.folder), color = tagColor)
-                    if (note.subfolder.isNotBlank()) {
-                        CategoryPill(text = note.subfolder, color = palette.tagBlue)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        if (compact) "$wordCount kata"
-                        else "$wordCount kata • ${DateUtils.formatTimestamp(note.updatedAt, lang)}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
-                        color = palette.onSurfaceMuted
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        IconButton(onClick = onTogglePin, modifier = Modifier.size(28.dp)) {
-                            Icon(
-                                if (note.isPinned) Icons.Rounded.PushPin else Icons.Rounded.OutlinedFlag,
-                                contentDescription = "Sematkan",
-                                tint = if (note.isPinned) palette.primary else palette.onSurfaceMuted,
-                                modifier = Modifier.size(15.dp)
-                            )
-                        }
-                        IconButton(onClick = onToggleArchive, modifier = Modifier.size(28.dp)) {
-                            Icon(
-                                if (note.isArchived) Icons.Rounded.Unarchive else Icons.Rounded.Inventory2,
-                                contentDescription = if (note.isArchived) "Pulihkan" else "Arsipkan",
-                                tint = palette.onSurfaceMuted,
-                                modifier = Modifier.size(15.dp)
-                            )
-                        }
-                        if (!compact) {
-                            IconButton(onClick = onDuplicate, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Rounded.ContentCopy, contentDescription = "Duplikasi", modifier = Modifier.size(15.dp))
-                            }
-                        }
-                        IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus", modifier = Modifier.size(15.dp))
-                        }
-                    }
-                }
+                Spacer(modifier = Modifier.height(10.dp))
+                NoteMetaRow(note = note, lang = lang, compact = true)
             }
         }
     }
 }
+
+@Composable
+private fun NoteListRow(
+    note: NoteEntity,
+    lang: String,
+    onOpen: () -> Unit,
+    onTogglePin: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onToggleArchive: () -> Unit,
+    onDuplicate: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val palette = LocalNanaPalette.current
+    val accent = colorForTagKey(note.colorKey)
+
+    Surface(
+        onClick = onOpen,
+        shape = palette.cardShape(),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .heightIn(min = 56.dp)
+                    .fillMaxHeight()
+                    .background(accent.copy(alpha = 0.75f))
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        note.title.ifBlank { stringPlaceholder() },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = FrauncesFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (note.isPinned) {
+                        Icon(
+                            Icons.Outlined.PushPin,
+                            contentDescription = null,
+                            tint = palette.onSurfaceMuted,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
+                    if (note.isFavorite) {
+                        Icon(
+                            Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = palette.tertiary,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                    NoteActionsMenu(
+                        note = note,
+                        onTogglePin = onTogglePin,
+                        onToggleFavorite = onToggleFavorite,
+                        onToggleArchive = onToggleArchive,
+                        onDuplicate = onDuplicate,
+                        onDelete = onDelete
+                    )
+                }
+                if (note.content.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        cleanNotePreviewSnippet(note.content),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.onSurfaceMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                NoteMetaRow(note = note, lang = lang, compact = false)
+            }
+        }
+    }
+}
+
+@Composable
+private fun stringPlaceholder(): String =
+    LocalNanaStrings.current.t("Untitled", "Tanpa judul")
 
 private fun cleanNotePreviewSnippet(raw: String): String {
     return raw.lines()

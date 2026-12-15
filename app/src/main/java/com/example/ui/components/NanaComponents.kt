@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.ui.theme.*
 import com.example.util.LocalNanaStrings
 import com.example.util.ShareExportPayload
@@ -166,33 +167,15 @@ fun ThemeMotifBackdrop(
                 }
             }
             ThemeDesignStyle.KAWAII_DREAM -> {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(CottonPink.copy(alpha = 0.55f), Color.Transparent),
-                        center = Offset(w * 0.88f, h * 0.08f),
-                        radius = w * 0.55f
-                    ),
-                    radius = w * 0.55f,
-                    center = Offset(w * 0.88f, h * 0.08f)
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(SoftLavender.copy(alpha = 0.40f), Color.Transparent),
-                        center = Offset(w * 0.10f, h * 0.38f),
-                        radius = w * 0.45f
-                    ),
-                    radius = w * 0.45f,
-                    center = Offset(w * 0.10f, h * 0.38f)
-                )
-                drawCircle(
-                    color = ButterCream.copy(alpha = 0.55f),
-                    radius = 12.dp.toPx(),
-                    center = Offset(w * 0.16f, h * 0.12f)
-                )
-                drawCircle(
-                    color = BabyBlue.copy(alpha = 0.65f),
-                    radius = 9.dp.toPx(),
-                    center = Offset(w * 0.89f, h * 0.32f)
+                // Quiet paper wash: one soft light from the top, nothing else.
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            palette.primaryContainer.copy(alpha = 0.55f),
+                            Color.Transparent
+                        ),
+                        endY = h * 0.45f
+                    )
                 )
             }
         }
@@ -214,10 +197,8 @@ fun NanaCard(
         else -> palette.surface
     }
     val effectiveBorder = when (palette.designStyle) {
-        ThemeDesignStyle.PASTEL_GLASS -> BorderStroke(1.5.dp, Color.White.copy(alpha = 0.88f))
-        ThemeDesignStyle.SOFT_MINIMALIST -> BorderStroke(1.dp, palette.outline)
-        ThemeDesignStyle.MIDNIGHT_FOCUS -> BorderStroke(1.1.dp, palette.outline)
-        else -> BorderStroke(palette.cardBorderWidth, palette.outline.copy(alpha = 0.85f))
+        ThemeDesignStyle.PASTEL_GLASS -> BorderStroke(1.dp, Color.White.copy(alpha = 0.88f))
+        else -> BorderStroke(1.dp, palette.outline)
     }
 
     Surface(
@@ -226,39 +207,28 @@ fun NanaCard(
             .then(if (onClick != null) Modifier.clip(shape).nanaBounceClick(onClick) else Modifier),
         shape = shape,
         color = effectiveColor,
-        tonalElevation = if (palette.useGlassSurface) 0.dp else 1.dp,
-        shadowElevation = palette.cardElevation,
+        tonalElevation = 0.dp,
+        shadowElevation = if (palette.useGlassSurface) 0.dp else 1.dp,
         border = effectiveBorder
     ) {
-        Box {
-            if (palette.showDotGridByDefault) {
-                Canvas(modifier = Modifier.matchParentSize()) {
-                    val step = 18.dp.toPx()
-                    val dotColor = palette.outline.copy(alpha = 0.42f)
-                    var x = step
-                    while (x < size.width - step / 2f) {
-                        var y = step
-                        while (y < size.height - step / 2f) {
-                            drawCircle(color = dotColor, radius = 1.dp.toPx(), center = Offset(x, y))
-                            y += step
-                        }
-                        x += step
-                    }
-                }
-            }
-            if (accentStripeColor != null && palette.designStyle != ThemeDesignStyle.SOFT_MINIMALIST) {
+        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+            if (accentStripeColor != null) {
                 Box(
                     modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .background(accentStripeColor.copy(alpha = 0.88f))
+                        .width(3.dp)
+                        .fillMaxHeight()
+                        .background(accentStripeColor.copy(alpha = 0.85f))
                 )
             }
             Column(
-                modifier = Modifier.padding(
-                    if (palette.designStyle == ThemeDesignStyle.SOFT_MINIMALIST) 18.dp else 16.dp
-                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(
+                        start = if (accentStripeColor != null) 20.dp else 18.dp,
+                        end = 18.dp,
+                        top = 16.dp,
+                        bottom = 16.dp
+                    ),
                 content = content
             )
         }
@@ -277,60 +247,27 @@ fun StationeryWashiCard(
     val palette = LocalNanaPalette.current
     val shape = palette.cardShape()
     val effectiveColor = containerColor ?: palette.surface
-    val showWashiStrip = palette.designStyle == ThemeDesignStyle.COZY_JOURNAL ||
-        palette.designStyle == ThemeDesignStyle.KAWAII_DREAM
 
-    Box(modifier = modifier.fillMaxWidth()) {
-        Surface(
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clip(shape).nanaBounceClick(onClick) else Modifier),
+        shape = shape,
+        color = if (palette.useGlassSurface && containerColor == null) effectiveColor.copy(alpha = 0.74f) else effectiveColor,
+        tonalElevation = 0.dp,
+        shadowElevation = if (palette.useGlassSurface) 0.dp else 1.dp,
+        border = if (palette.useGlassSurface) {
+            BorderStroke(1.dp, Color.White.copy(alpha = 0.90f))
+        } else {
+            BorderStroke(1.dp, palette.outline)
+        }
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = if (showWashiStrip) 6.dp else 0.dp)
-                .then(if (onClick != null) Modifier.clip(shape).nanaBounceClick(onClick) else Modifier),
-            shape = shape,
-            color = if (palette.useGlassSurface && containerColor == null) effectiveColor.copy(alpha = 0.74f) else effectiveColor,
-            tonalElevation = if (palette.useGlassSurface) 0.dp else 2.dp,
-            shadowElevation = palette.cardElevation,
-            border = if (palette.useGlassSurface) {
-                BorderStroke(1.5.dp, Color.White.copy(alpha = 0.90f))
-            } else {
-                BorderStroke(palette.cardBorderWidth, palette.outline.copy(alpha = 0.85f))
-            }
-        ) {
-            Box {
-                if (showDotGrid && (palette.designStyle == ThemeDesignStyle.COZY_JOURNAL || palette.designStyle == ThemeDesignStyle.KAWAII_DREAM)) {
-                    Canvas(modifier = Modifier.matchParentSize()) {
-                        val step = 18.dp.toPx()
-                        val dotColor = palette.outline.copy(alpha = 0.34f)
-                        var x = step
-                        while (x < size.width - step / 2f) {
-                            var y = step
-                            while (y < size.height - step / 2f) {
-                                drawCircle(color = dotColor, radius = 1.1.dp.toPx(), center = Offset(x, y))
-                                y += step
-                            }
-                            x += step
-                        }
-                    }
-                }
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    content = content
-                )
-            }
-        }
-
-        if (showWashiStrip) {
-            Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = tapeColor.copy(alpha = 0.78f),
-                border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.55f)),
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(end = 26.dp)
-                    .width(54.dp)
-                    .height(14.dp)
-            ) {}
-        }
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            content = content
+        )
     }
 }
 
@@ -343,31 +280,27 @@ fun AnimatedCuteCheckbox(
 ) {
     val palette = LocalNanaPalette.current
     val scale by animateFloatAsState(
-        targetValue = if (checked) 1.10f else 1f,
+        targetValue = if (checked) 1f else 0.94f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
         label = "checkScale"
     )
-    val boxShape = if (palette.designStyle == ThemeDesignStyle.SOFT_MINIMALIST) {
-        RoundedCornerShape(7.dp)
-    } else {
-        CircleShape
-    }
+    val boxShape = RoundedCornerShape(7.dp)
     Box(
         modifier = modifier
-            .size(48.dp)
+            .size(44.dp)
             .clip(CircleShape)
             .clickable(onClick = onToggle),
         contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .size(25.dp)
+                .size(22.dp)
                 .scale(scale)
                 .clip(boxShape)
                 .background(if (checked) accentColor else Color.Transparent)
                 .border(
-                    width = 2.dp,
-                    color = if (checked) accentColor else MaterialTheme.colorScheme.outline,
+                    width = 1.5.dp,
+                    color = if (checked) accentColor else palette.onSurfaceMuted.copy(alpha = 0.55f),
                     shape = boxShape
                 ),
             contentAlignment = Alignment.Center
@@ -377,7 +310,7 @@ fun AnimatedCuteCheckbox(
                     imageVector = Icons.Rounded.Check,
                     contentDescription = "Selesai",
                     tint = Color.White,
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.size(13.dp)
                 )
             }
         }
@@ -391,22 +324,17 @@ fun CategoryPill(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalNanaPalette.current
-    val pillShape = if (palette.designStyle == ThemeDesignStyle.SOFT_MINIMALIST) {
-        RoundedCornerShape(8.dp)
-    } else {
-        RoundedCornerShape(50)
-    }
     Surface(
         modifier = modifier,
-        shape = pillShape,
-        color = color.copy(alpha = if (palette.isDarkByDefault) 0.28f else 0.42f)
+        shape = RoundedCornerShape(6.dp),
+        color = color.copy(alpha = if (palette.isDarkByDefault) 0.22f else 0.28f)
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.2.sp),
+            fontWeight = FontWeight.Medium,
+            color = palette.onBackground.copy(alpha = 0.86f),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
     }
 }
@@ -474,29 +402,29 @@ fun CuteEmptyState(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 18.dp, horizontal = 12.dp),
+                .padding(vertical = 22.dp, horizontal = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             NunuMascot(
                 mood = NunuMood.EMPTY,
-                size = 96.dp
+                size = 64.dp
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             if (actionLabel != null && onAction != null) {
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Button(
                     onClick = onAction,
                     shape = palette.buttonShape()

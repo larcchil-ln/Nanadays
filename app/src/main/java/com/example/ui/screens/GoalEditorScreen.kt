@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.local.*
 import com.example.ui.components.*
+import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
 import com.example.ui.theme.MonoFontFamily
 import com.example.util.DateUtils
@@ -91,80 +91,66 @@ fun GoalEditorScreen(
             .fillMaxSize()
             .background(palette.background)
     ) {
-        Surface(
-            color = palette.surface,
-            border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.6f))
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Tutup")
-                    }
-                    Text(
-                        if (existingGoal == null) "Goal Baru" else "Edit Goal",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+        NanaTopBar(
+            title = if (existingGoal == null) "Goal Baru" else "Edit Goal",
+            subtitle = "Target & visi",
+            onBack = onBack,
+            actions = {
+                if (existingGoal != null && onDelete != null) {
+                    NanaIconAction(
+                        icon = Icons.Rounded.DeleteOutline,
+                        label = "Hapus",
+                        onClick = { showDeleteConfirm = true },
+                        tint = MaterialTheme.colorScheme.error
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (existingGoal != null && onDelete != null) {
-                        IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                    Button(
-                        onClick = {
-                            if (title.isBlank()) {
-                                titleError = true
-                            } else {
-                                val periodType = if (horizon == "MONTHLY" || horizon == "YEARLY") "MONTHLY" else "WEEKLY"
-                                val periodKey = if (periodType == "MONTHLY") DateUtils.currentMonthKey() else DateUtils.currentWeekKey()
-                                onSave(
-                                    PlanGoalEntity(
-                                        id = existingGoal?.id ?: 0L,
-                                        periodType = existingGoal?.periodType ?: periodType,
-                                        periodKey = existingGoal?.periodKey ?: periodKey,
-                                        title = title.trim(),
-                                        kind = "TARGET",
-                                        isCompleted = computedPct >= 100,
-                                        notes = notes.trim(),
-                                        createdAt = existingGoal?.createdAt ?: System.currentTimeMillis(),
-                                        horizon = horizon,
-                                        category = category,
-                                        deadlineEpochDay = deadlineEpoch,
-                                        milestonesJson = JsonListHelper.serializeSubtasks(milestones),
-                                        stepsJson = JsonListHelper.serializeSubtasks(steps),
-                                        linkedTaskIdsJson = JsonListHelper.serializeLongList(linkedTaskIds.toList()),
-                                        visionImagePath = visionImagePath,
-                                        colorKey = colorKey,
-                                        progressPercent = computedPct
-                                    )
+                Button(
+                    onClick = {
+                        if (title.isBlank()) {
+                            titleError = true
+                        } else {
+                            val periodType = if (horizon == "MONTHLY" || horizon == "YEARLY") "MONTHLY" else "WEEKLY"
+                            val periodKey = if (periodType == "MONTHLY") DateUtils.currentMonthKey() else DateUtils.currentWeekKey()
+                            onSave(
+                                PlanGoalEntity(
+                                    id = existingGoal?.id ?: 0L,
+                                    periodType = existingGoal?.periodType ?: periodType,
+                                    periodKey = existingGoal?.periodKey ?: periodKey,
+                                    title = title.trim(),
+                                    kind = "TARGET",
+                                    isCompleted = computedPct >= 100,
+                                    notes = notes.trim(),
+                                    createdAt = existingGoal?.createdAt ?: System.currentTimeMillis(),
+                                    horizon = horizon,
+                                    category = category,
+                                    deadlineEpochDay = deadlineEpoch,
+                                    milestonesJson = JsonListHelper.serializeSubtasks(milestones),
+                                    stepsJson = JsonListHelper.serializeSubtasks(steps),
+                                    linkedTaskIdsJson = JsonListHelper.serializeLongList(linkedTaskIds.toList()),
+                                    visionImagePath = visionImagePath,
+                                    colorKey = colorKey,
+                                    progressPercent = computedPct
                                 )
-                                onBack()
-                            }
-                        },
-                        shape = palette.buttonShape(),
-                        modifier = Modifier.testTag("save_goal_button")
-                    ) {
-                        Text("Simpan Goal")
-                    }
+                            )
+                            onBack()
+                        }
+                    },
+                    shape = palette.buttonShape(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.testTag("save_goal_button")
+                ) {
+                    Text("Simpan Goal")
                 }
             }
-        }
+        )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                NanaCard(containerColor = accent.copy(alpha = 0.14f)) {
+                NanaCard(containerColor = accent.copy(alpha = 0.14f), accentStripeColor = accent) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -172,10 +158,12 @@ fun GoalEditorScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                title.ifBlank { "Impian Hebatmu Berikutnya ✨" },
+                                title.ifBlank { "Impian Hebatmu Berikutnya" },
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontFamily = FrauncesFontFamily,
+                                fontWeight = FontWeight.SemiBold
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 "Progres otomatis dari milestone & langkah aksi",
                                 style = MaterialTheme.typography.labelSmall,
@@ -186,7 +174,7 @@ fun GoalEditorScreen(
                             "$computedPct%",
                             style = MaterialTheme.typography.titleLarge.copy(fontFamily = MonoFontFamily),
                             fontWeight = FontWeight.Bold,
-                            color = accent
+                            color = palette.onBackground
                         )
                     }
                 }
@@ -206,7 +194,7 @@ fun GoalEditorScreen(
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text("Periode / Horizon", style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel("Periode / Horizon")
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -223,7 +211,7 @@ fun GoalEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Kategori", style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel("Kategori")
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -251,7 +239,7 @@ fun GoalEditorScreen(
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Warna Goal", style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel("Warna Goal")
                     Spacer(modifier = Modifier.height(6.dp))
                     ColorTagSelector(selectedKey = colorKey, onSelect = { colorKey = it })
 
@@ -270,7 +258,7 @@ fun GoalEditorScreen(
             // Vision Board Photo
             item {
                 NanaCard {
-                    Text("Foto Vision Board (Opsional)", style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel("Foto Vision Board (Opsional)")
                     Spacer(modifier = Modifier.height(8.dp))
                     if (!visionImagePath.isNullOrBlank()) {
                         AsyncImage(
@@ -310,7 +298,7 @@ fun GoalEditorScreen(
             // Milestones
             item {
                 NanaCard {
-                    Text("Milestone Pencapaian", style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel("Milestone Pencapaian")
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
@@ -347,7 +335,7 @@ fun GoalEditorScreen(
             // Action Steps
             item {
                 NanaCard {
-                    Text("Langkah Aksi Kecil", style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel("Langkah Aksi Kecil")
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
@@ -385,7 +373,7 @@ fun GoalEditorScreen(
             if (availableTasks.isNotEmpty()) {
                 item {
                     NanaCard {
-                        Text("Hubungkan ke Tugas (${linkedTaskIds.size} dipilih)", style = MaterialTheme.typography.titleMedium)
+                        NanaSectionLabel("Dihubungkan ke Tugas (${linkedTaskIds.size} dipilih)")
                         Spacer(modifier = Modifier.height(8.dp))
                         availableTasks.take(10).forEach { task ->
                             val selected = task.id in linkedTaskIds

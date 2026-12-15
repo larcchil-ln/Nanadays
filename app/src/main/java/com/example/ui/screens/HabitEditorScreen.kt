@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -16,12 +15,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.HabitEntity
 import com.example.ui.components.*
+import com.example.ui.theme.FrauncesFontFamily
 import com.example.ui.theme.LocalNanaPalette
 import com.example.util.DateUtils
 import com.example.util.LocalNanaStrings
@@ -78,28 +77,12 @@ fun HabitEditorScreen(
             .fillMaxSize()
             .background(palette.background)
     ) {
-        Surface(
-            color = palette.surface,
-            border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.6f))
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close")
-                    }
-                    Text(
-                        if (existingHabit == null) strings.t("Create Habit", "Buat Kebiasaan")
-                        else strings.t("Edit Habit", "Edit Kebiasaan"),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+        NanaTopBar(
+            title = if (existingHabit == null) strings.t("Create Habit", "Buat Kebiasaan")
+            else strings.t("Edit Habit", "Edit Kebiasaan"),
+            subtitle = strings.t("Habit builder", "Atur kebiasaan"),
+            onBack = onBack,
+            actions = {
                 Button(
                     onClick = {
                         if (name.isBlank()) {
@@ -133,34 +116,33 @@ fun HabitEditorScreen(
                         }
                     },
                     shape = palette.buttonShape(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("save_habit_button")
                 ) {
                     Text(strings.t("Save Habit", "Simpan"))
                 }
             }
-        }
+        )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Preview Hero Pill
             item {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = tagColor.copy(alpha = 0.22f),
-                    border = BorderStroke(1.5.dp, tagColor.copy(alpha = 0.6f))
+                NanaCard(
+                    containerColor = tagColor.copy(alpha = 0.18f),
+                    accentStripeColor = tagColor
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
                             shape = CircleShape,
                             color = palette.surface,
+                            border = BorderStroke(1.dp, tagColor.copy(alpha = 0.55f)),
                             modifier = Modifier.size(54.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -172,7 +154,8 @@ fun HabitEditorScreen(
                             Text(
                                 name.ifBlank { strings.t("Your New Habit", "Kebiasaan Barumu") },
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
+                                fontFamily = FrauncesFontFamily,
+                                fontWeight = FontWeight.SemiBold
                             )
                             val freqPreview = when (frequencyType) {
                                 "DAILY" -> strings.t("Daily", "Harian")
@@ -192,7 +175,7 @@ fun HabitEditorScreen(
             // Identity: Name, Description, Icon, Color
             item {
                 NanaCard {
-                    Text(strings.t("Habit Identity", "Identitas Kebiasaan"), style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel(strings.t("Habit Identity", "Identitas Kebiasaan"))
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedTextField(
                         value = name,
@@ -211,7 +194,7 @@ fun HabitEditorScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(strings.t("Icon", "Ikon"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Icon", "Ikon"))
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -234,7 +217,7 @@ fun HabitEditorScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(strings.t("Color Palette", "Warna"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Color Palette", "Warna"))
                     Spacer(modifier = Modifier.height(8.dp))
                     ColorTagSelector(selectedKey = colorKey, onSelect = { colorKey = it })
                 }
@@ -243,7 +226,7 @@ fun HabitEditorScreen(
             // Frequency & Weekly Goal
             item {
                 NanaCard {
-                    Text(strings.t("Frequency & Schedule", "Frekuensi & Jadwal"), style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel(strings.t("Frequency & Schedule", "Frekuensi & Jadwal"))
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
@@ -302,7 +285,7 @@ fun HabitEditorScreen(
                                         lbl,
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (active) Color.White else palette.onBackground
+                                        color = palette.onBackground
                                     )
                                 }
                             }
@@ -337,10 +320,10 @@ fun HabitEditorScreen(
             // Target, Unit, Tracking Method & Reminder
             item {
                 NanaCard {
-                    Text(strings.t("Tracking & Reminder", "Metode & Pengingat"), style = MaterialTheme.typography.titleMedium)
+                    NanaSectionLabel(strings.t("Tracking & Reminder", "Metode & Pengingat"))
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text(strings.t("Tracking Method", "Metode Pelacakan"), style = MaterialTheme.typography.labelLarge)
+                    NanaFieldLabel(strings.t("Tracking Method", "Metode Pelacakan"))
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(

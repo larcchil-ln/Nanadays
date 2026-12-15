@@ -61,11 +61,11 @@ fun NanaDayTheme(
     }
 
     val dynamicShapes = Shapes(
-        extraSmall = RoundedCornerShape(if (resolvedTemplate.designStyle == ThemeDesignStyle.SOFT_MINIMALIST) 6.dp else 10.dp),
-        small = RoundedCornerShape(if (resolvedTemplate.designStyle == ThemeDesignStyle.SOFT_MINIMALIST) 10.dp else 14.dp),
+        extraSmall = RoundedCornerShape(10.dp),
+        small = RoundedCornerShape(12.dp),
         medium = resolvedTemplate.cardShape(),
         large = RoundedCornerShape(resolvedTemplate.cardCornerDp + 4.dp),
-        extraLarge = RoundedCornerShape(32.dp)
+        extraLarge = RoundedCornerShape(resolvedTemplate.cardCornerDp + 10.dp)
     )
 
     val dynamicTypography = when (resolvedTemplate.designStyle) {

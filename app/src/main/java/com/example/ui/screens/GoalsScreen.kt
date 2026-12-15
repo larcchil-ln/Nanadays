@@ -86,33 +86,18 @@ fun GoalsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.Rounded.ArrowBackIosNew, contentDescription = "Kembali")
-                }
-                Column {
-                    Text(
-                        strings.t("Goals & Vision", "Goals & Vision Board"),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontFamily = FrauncesFontFamily
-                    )
-                    Text(
-                        strings.t("Long-term dreams & milestone tracker", "Mimpi jangka pendek, panjang & evaluasi berkala"),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.onSurfaceMuted
-                    )
-                }
-            }
-            Row {
+        NanaTopBar(
+            title = strings.t("Goals & Vision", "Goals & Vision"),
+            subtitle = strings.t("Long-term targets", "Target jangka panjang"),
+            onBack = onBack,
+            actions = {
                 IconButton(onClick = { showShareDialog = true }, modifier = Modifier.testTag("goals_share_btn")) {
-                    Icon(Icons.Rounded.Share, contentDescription = "Bagikan")
+                    Icon(
+                        Icons.Rounded.Share,
+                        contentDescription = "Bagikan",
+                        tint = palette.onBackground,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
                 IconButton(
                     onClick = {
@@ -120,29 +105,26 @@ fun GoalsScreen(
                     },
                     modifier = Modifier.testTag("goals_add_btn")
                 ) {
-                    Icon(Icons.Rounded.AddCircle, contentDescription = "Tambah Goal", tint = palette.primary)
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = "Tambah Goal",
+                        tint = palette.onBackground,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
-        }
+        )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf(
-                0 to "🎯 Goals",
-                1 to "🖼️ Vision",
-                2 to "📝 Evaluasi"
-            ).forEach { (idx, lbl) ->
-                FilterChip(
-                    selected = activeTab == idx,
-                    onClick = { activeTab = idx },
-                    label = { Text(lbl, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+        Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+            NanaSegmented(
+                options = listOf(
+                    strings.t("Goals", "Goals"),
+                    strings.t("Vision", "Visi"),
+                    strings.t("Review", "Evaluasi")
+                ),
+                selectedIndex = activeTab,
+                onSelect = { activeTab = it }
+            )
         }
 
         when (activeTab) {
@@ -555,11 +537,21 @@ private fun GoalDetailCard(
                     CategoryPill(text = horizonLabel(goal.horizon), color = accent)
                     CategoryPill(text = goal.category, color = palette.tagBlue)
                     if (goal.deadlineEpochDay != null) {
-                        Text(
-                            "📅 ${DateUtils.formatShortDate(goal.deadlineEpochDay, lang)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.onSurfaceMuted
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Rounded.Event,
+                                contentDescription = null,
+                                tint = palette.onSurfaceMuted,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                DateUtils.formatShortDate(goal.deadlineEpochDay, lang),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.onSurfaceMuted,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
@@ -574,7 +566,7 @@ private fun GoalDetailCard(
                 "${goal.progressPercent}%",
                 style = MaterialTheme.typography.titleMedium.copy(fontFamily = MonoFontFamily),
                 fontWeight = FontWeight.Bold,
-                color = accent
+                color = palette.onBackground
             )
         }
 
