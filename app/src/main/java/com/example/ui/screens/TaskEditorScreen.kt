@@ -185,7 +185,7 @@ fun TaskEditorScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // 1. Title, Description & Color Label
@@ -204,14 +204,17 @@ fun TaskEditorScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("task_title_input")
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
+                    Spacer(modifier = Modifier.height(10.dp))
+                    NanaFieldLabel(strings.t("Detailed description", "Deskripsi terperinci"))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    NanaPaperNoteField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text(strings.t("Detailed description", "Deskripsi terperinci")) },
-                        minLines = 3,
-                        maxLines = 6,
-                        modifier = Modifier.fillMaxWidth()
+                        placeholder = strings.t("Write the details here...", "Tulis detail tugasnya di sini..."),
+                        minLines = 4,
+                        maxLines = 16,
+                        accent = palette.primary,
+                        bare = true
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     NanaFieldLabel(strings.t("Color Label", "Label Warna"))

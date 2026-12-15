@@ -361,9 +361,10 @@ fun NanaPaperNoteField(
     modifier: Modifier = Modifier,
     placeholder: String = "",
     minLines: Int = 8,
-    maxLines: Int = 24,
+    maxLines: Int = 40,
     accent: Color? = null,
     flat: Boolean = false,
+    bare: Boolean = false,
     testTag: String? = null
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
@@ -379,10 +380,15 @@ fun NanaPaperNoteField(
         maxLines = maxLines,
         accent = accent,
         flat = flat,
+        bare = bare,
         testTag = testTag
     )
 }
 
+/**
+ * Ruled paper writing area. When [bare] is true it drops its own card chrome and
+ * draws only the rulings, so it can sit edge-to-edge on a paper sheet.
+ */
 @Composable
 fun NanaPaperNoteField(
     value: TextFieldValue,
@@ -390,9 +396,10 @@ fun NanaPaperNoteField(
     modifier: Modifier = Modifier,
     placeholder: String = "",
     minLines: Int = 8,
-    maxLines: Int = 24,
+    maxLines: Int = 40,
     accent: Color? = null,
     flat: Boolean = false,
+    bare: Boolean = false,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     testTag: String? = null
 ) {
@@ -403,13 +410,7 @@ fun NanaPaperNoteField(
     val shape = RoundedCornerShape(18.dp)
     val lineHeight = 28.dp
 
-    Surface(
-        shape = shape,
-        color = paper,
-        border = if (flat) BorderStroke(1.dp, palette.outline.copy(alpha = 0.7f)) else BorderStroke(1.dp, palette.outline),
-        shadowElevation = if (flat) 0.dp else palette.cardElevation,
-        modifier = modifier.fillMaxWidth()
-    ) {
+    val content: @Composable () -> Unit = {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -426,7 +427,7 @@ fun NanaPaperNoteField(
                         )
                         y += spacing
                     }
-                    val marginX = 26.dp.toPx()
+                    val marginX = 24.dp.toPx()
                     drawLine(
                         color = marginColor,
                         start = Offset(marginX, 0f),
@@ -448,7 +449,7 @@ fun NanaPaperNoteField(
                 maxLines = maxLines,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 36.dp, end = 14.dp, top = 8.dp, bottom = 12.dp)
+                    .padding(start = 32.dp, end = 10.dp, top = 8.dp, bottom = 12.dp)
                     .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
                 decorationBox = { innerTextField ->
                     Box {
@@ -464,6 +465,18 @@ fun NanaPaperNoteField(
                 }
             )
         }
+    }
+
+    if (bare) {
+        Box(modifier = modifier.fillMaxWidth()) { content() }
+    } else {
+        Surface(
+            shape = shape,
+            color = paper,
+            border = if (flat) BorderStroke(1.dp, palette.outline.copy(alpha = 0.7f)) else BorderStroke(1.dp, palette.outline),
+            shadowElevation = if (flat) 0.dp else palette.cardElevation,
+            modifier = modifier.fillMaxWidth()
+        ) { content() }
     }
 }
 

@@ -260,14 +260,14 @@ fun NoteEditorScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 12.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Main Writing / Reading Stationery Sheet
             item {
                 Surface(
-                    shape = palette.cardShape(),
-                    color = palette.surface,
+                    shape = RoundedCornerShape(24.dp),
+                    color = if (palette.isDarkByDefault) palette.surfaceVariant.copy(alpha = 0.55f) else Color(0xFFFFFCF5),
                     border = BorderStroke(1.dp, palette.outline),
                     shadowElevation = palette.cardElevation
                 ) {
@@ -304,7 +304,7 @@ fun NoteEditorScreen(
                         }
 
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             TextField(
@@ -325,18 +325,19 @@ fun NoteEditorScreen(
                                 colors = TextFieldDefaults.colors(
                                     focusedContainerColor = Color.Transparent,
                                     unfocusedContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = palette.primary,
-                                    unfocusedIndicatorColor = Color.Transparent,
+                                    focusedIndicatorColor = palette.outline,
+                                    unfocusedIndicatorColor = palette.outline.copy(alpha = 0.6f),
                                     cursorColor = palette.primary
                                 ),
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth().testTag("note_title_input")
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).testTag("note_title_input")
                             )
 
                             if (layoutMode == "CORNELL") {
                                 Surface(
                                     shape = RoundedCornerShape(16.dp),
-                                    color = noteColor.copy(alpha = 0.14f)
+                                    color = noteColor.copy(alpha = 0.14f),
+                                    modifier = Modifier.padding(horizontal = 14.dp)
                                 ) {
                                     Text(
                                         "Tata Letak Cornell: Gunakan Judul (H1) & Subjudul (H2) untuk poin kunci, lalu rangkuman di bagian bawah.",
@@ -349,10 +350,10 @@ fun NoteEditorScreen(
                             if (!isPreviewMode) {
                                 // Cute Stationery Rich Formatting Dock (selection-aware & live styled)
                                 Surface(
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(50),
                                     color = palette.surfaceVariant.copy(alpha = 0.72f),
                                     border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.6f)),
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -419,17 +420,18 @@ fun NoteEditorScreen(
                                         "Select text then tap B / I / U / Stabilo, or start writing...",
                                         "Pilih teks lalu ketuk B / I / U / Stabilo untuk memformat langsung..."
                                     ),
-                                    minLines = if (layoutMode == "CHECKLIST") 5 else 10,
-                                    maxLines = 24,
+                                    minLines = if (layoutMode == "CHECKLIST") 7 else 12,
+                                    maxLines = 60,
                                     accent = noteColor,
-                                    flat = true,
+                                    bare = true,
                                     testTag = "note_content_input"
                                 )
 
                                 Text(
                                     "Tips: Blok/pilih kata lalu tekan B, I, U, S, atau Stabilo — format tampil langsung & rapi di Mode Baca.",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = palette.onSurfaceMuted
+                                    color = palette.onSurfaceMuted,
+                                    modifier = Modifier.padding(horizontal = 14.dp)
                                 )
                             } else {
                                 // Clean Reader View — zero raw markdown characters, cute kawaii stationery look
@@ -439,7 +441,7 @@ fun NoteEditorScreen(
                                         .clip(RoundedCornerShape(18.dp))
                                         .background(if (palette.isDarkByDefault) palette.surfaceVariant.copy(alpha = 0.55f) else Color(0xFFFFFCF5))
                                         .then(if (!palette.isDarkByDefault) Modifier.nanaRuledPaper(accent = noteColor, startY = 36) else Modifier)
-                                        .padding(start = 36.dp, end = 14.dp, top = 24.dp, bottom = 14.dp),
+                                        .padding(start = 32.dp, end = 10.dp, top = 24.dp, bottom = 14.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     if (contentText.isBlank()) {
@@ -550,7 +552,7 @@ fun NoteEditorScreen(
                             }
 
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 Text(

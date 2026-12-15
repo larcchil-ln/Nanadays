@@ -164,7 +164,7 @@ fun JournalEditorScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Date & Time Editorial Stamp
@@ -249,18 +249,15 @@ fun JournalEditorScreen(
                 }
             }
 
-            // Editorial Writing Canvas
+            // Editorial Writing Canvas — one wide ruled paper page
             item {
                 Surface(
-                    shape = palette.cardShape(),
-                    color = palette.surface,
+                    shape = RoundedCornerShape(24.dp),
+                    color = if (palette.isDarkByDefault) palette.surfaceVariant.copy(alpha = 0.55f) else Color(0xFFFFFCF5),
                     border = BorderStroke(1.dp, palette.outline),
-                    tonalElevation = 0.dp
+                    shadowElevation = palette.cardElevation
                 ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                    Column {
                         TextField(
                             value = title,
                             onValueChange = { title = it; validationError = false },
@@ -279,21 +276,21 @@ fun JournalEditorScreen(
                             colors = TextFieldDefaults.colors(
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = palette.primary.copy(alpha = 0.5f),
-                                unfocusedIndicatorColor = palette.outline
+                                focusedIndicatorColor = palette.outline,
+                                unfocusedIndicatorColor = palette.outline.copy(alpha = 0.6f)
                             ),
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("journal_title_input")
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).testTag("journal_title_input")
                         )
 
                         NanaPaperNoteField(
                             value = content,
                             onValueChange = { content = it; validationError = false },
                             placeholder = strings.t("Dear Diary, today felt...", "Catatan harianmu, hari ini terasa..."),
-                            minLines = 7,
-                            maxLines = 15,
+                            minLines = 10,
+                            maxLines = 60,
                             accent = palette.secondary,
-                            flat = true,
+                            bare = true,
                             testTag = "journal_content_input"
                         )
 
@@ -301,16 +298,17 @@ fun JournalEditorScreen(
                             Text(
                                 strings.t("Write a title or some diary thoughts first.", "Isi judul atau isi jurnal terlebih dahulu."),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
                             )
                         }
                     }
                 }
             }
 
-            // Gratitude, Highlights, Reflections Sections
+            // Gratitude, Highlights, Reflections Sections — pastel slip notes
             item {
-                NanaCard(containerColor = palette.tagPink.copy(alpha = 0.14f), accentStripeColor = palette.tagPink) {
+                NanaCard(containerColor = palette.tagPink.copy(alpha = 0.16f), accentStripeColor = palette.tagPink) {
                     NanaSectionLabel(strings.t("Gratitude", "Rasa Syukur"))
                     Spacer(modifier = Modifier.height(6.dp))
                     NanaPaperNoteField(
@@ -318,15 +316,15 @@ fun JournalEditorScreen(
                         onValueChange = { gratitude = it },
                         placeholder = strings.t("Three gentle things you're grateful for...", "Hal-hal kecil yang disyukuri hari ini..."),
                         minLines = 2,
-                        maxLines = 4,
+                        maxLines = 12,
                         accent = palette.tagPink,
-                        flat = true
+                        bare = true
                     )
                 }
             }
 
             item {
-                NanaCard(containerColor = palette.tagPeach.copy(alpha = 0.14f), accentStripeColor = palette.tagPeach) {
+                NanaCard(containerColor = palette.tagPeach.copy(alpha = 0.16f), accentStripeColor = palette.tagPeach) {
                     NanaSectionLabel(strings.t("Highlights of the Day", "Momen Terbaik Hari Ini"))
                     Spacer(modifier = Modifier.height(6.dp))
                     NanaPaperNoteField(
@@ -334,15 +332,15 @@ fun JournalEditorScreen(
                         onValueChange = { highlights = it },
                         placeholder = strings.t("A smile, a win, or a cozy moment...", "Senyum, pencapaian, atau momen manis..."),
                         minLines = 2,
-                        maxLines = 4,
+                        maxLines = 12,
                         accent = palette.tagPeach,
-                        flat = true
+                        bare = true
                     )
                 }
             }
 
             item {
-                NanaCard(containerColor = palette.tagLavender.copy(alpha = 0.14f), accentStripeColor = palette.tagLavender) {
+                NanaCard(containerColor = palette.tagLavender.copy(alpha = 0.16f), accentStripeColor = palette.tagLavender) {
                     NanaSectionLabel(strings.t("Personal Reflections", "Refleksi Pribadi"))
                     Spacer(modifier = Modifier.height(6.dp))
                     NanaPaperNoteField(
@@ -350,9 +348,9 @@ fun JournalEditorScreen(
                         onValueChange = { reflection = it },
                         placeholder = strings.t("What did today teach you?", "Apa pelajaran atau renungan hari ini?"),
                         minLines = 2,
-                        maxLines = 4,
+                        maxLines = 12,
                         accent = palette.tagLavender,
-                        flat = true
+                        bare = true
                     )
                 }
             }

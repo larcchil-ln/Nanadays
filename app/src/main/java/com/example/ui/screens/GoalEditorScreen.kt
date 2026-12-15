@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -146,7 +147,7 @@ fun GoalEditorScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
@@ -243,15 +244,31 @@ fun GoalEditorScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     ColorTagSelector(selectedKey = colorKey, onSelect = { colorKey = it })
 
-                    Spacer(modifier = Modifier.height(10.dp))
-                    OutlinedTextField(
-                        value = notes,
-                        onValueChange = { notes = it },
-                        label = { Text("Motivasi & catatan detail") },
-                        minLines = 2,
-                        maxLines = 4,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                }
+            }
+
+            // Motivasi & catatan — wide ruled paper note
+            item {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = if (palette.isDarkByDefault) palette.surfaceVariant.copy(alpha = 0.55f) else androidx.compose.ui.graphics.Color(0xFFFFFCF5),
+                    border = BorderStroke(1.dp, palette.outline),
+                    shadowElevation = palette.cardElevation,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(top = 14.dp)) {
+                        NanaSectionLabel("Motivasi & Catatan", modifier = Modifier.padding(horizontal = 18.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
+                        NanaPaperNoteField(
+                            value = notes,
+                            onValueChange = { notes = it },
+                            placeholder = "Tulis alasan, mimpi, dan catatan detail goal ini...",
+                            minLines = 6,
+                            maxLines = 40,
+                            accent = accent,
+                            bare = true
+                        )
+                    }
                 }
             }
 
