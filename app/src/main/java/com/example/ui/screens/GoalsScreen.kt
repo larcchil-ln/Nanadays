@@ -143,10 +143,10 @@ fun GoalsScreen(
                         "MONTHLY" to "Bulanan",
                         "YEARLY" to "Tahunan"
                     ).forEach { (key, lbl) ->
-                        FilterChip(
+                        NanaFilterPill(
+                            label = lbl,
                             selected = horizonFilter == key,
-                            onClick = { horizonFilter = key },
-                            label = { Text(lbl) }
+                            onClick = { horizonFilter = key }
                         )
                     }
                 }
@@ -315,16 +315,16 @@ fun GoalsScreen(
                 ) {
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
+                            NanaFilterPill(
+                                label = "Mingguan (${DateUtils.currentWeekKey()})",
                                 selected = evalMode == "WEEKLY",
                                 onClick = { evalMode = "WEEKLY" },
-                                label = { Text("Mingguan (${DateUtils.currentWeekKey()})") },
                                 modifier = Modifier.weight(1f)
                             )
-                            FilterChip(
+                            NanaFilterPill(
+                                label = "Bulanan (${DateUtils.currentMonthKey()})",
                                 selected = evalMode == "MONTHLY",
                                 onClick = { evalMode = "MONTHLY" },
-                                label = { Text("Bulanan (${DateUtils.currentMonthKey()})") },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -335,7 +335,7 @@ fun GoalsScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(20.dp),
                                     color = palette.surface,
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -345,7 +345,7 @@ fun GoalsScreen(
                                     }
                                 }
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(20.dp),
                                     color = palette.surface,
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -426,7 +426,11 @@ fun GoalsScreen(
                             "EVALUATION" to "📝 Evaluasi",
                             "ACHIEVEMENT" to "🏆 Pencapaian"
                         ).forEach { (k, lbl) ->
-                            FilterChip(selected = evalKind == k, onClick = { evalKind = k }, label = { Text(lbl) })
+                            NanaFilterPill(
+                                label = lbl,
+                                selected = evalKind == k,
+                                onClick = { evalKind = k }
+                            )
                         }
                     }
                     OutlinedTextField(

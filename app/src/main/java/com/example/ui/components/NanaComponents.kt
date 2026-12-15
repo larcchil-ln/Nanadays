@@ -326,15 +326,15 @@ fun CategoryPill(
     val palette = LocalNanaPalette.current
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(6.dp),
-        color = color.copy(alpha = if (palette.isDarkByDefault) 0.22f else 0.28f)
+        shape = RoundedCornerShape(50),
+        color = color.copy(alpha = if (palette.isDarkByDefault) 0.22f else 0.6f)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.2.sp),
             fontWeight = FontWeight.Medium,
             color = palette.onBackground.copy(alpha = 0.86f),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }
 }

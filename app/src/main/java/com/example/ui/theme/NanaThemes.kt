@@ -68,6 +68,7 @@ data class NanaThemeTemplate(
     }
 
     fun buttonShape(): CornerBasedShape = when (designStyle) {
+        ThemeDesignStyle.KAWAII_DREAM -> RoundedCornerShape(50)
         ThemeDesignStyle.SOFT_MINIMALIST -> RoundedCornerShape(12.dp)
         ThemeDesignStyle.COZY_JOURNAL -> RoundedCornerShape(12.dp)
         ThemeDesignStyle.MIDNIGHT_FOCUS -> RoundedCornerShape(12.dp)
@@ -95,16 +96,16 @@ val NanaThemeTemplates = listOf(
         onSurfaceMuted = Color(0xFF73695C),
         outline = Color(0xFFE4D9C6),
         badgeEmoji = "🖋️",
-        cardCornerDp = 24.dp,
+        cardCornerDp = 28.dp,
         cardBorderWidth = 1.dp,
         cardElevation = 2.dp,
         buttonRadiusDp = 50.dp,
-        tagPeach = Color(0xFFE6B69E),
-        tagPink = Color(0xFFE8C6C7),
-        tagSage = Color(0xFFC6D4C0),
-        tagLavender = Color(0xFFD7CAD9),
-        tagBlue = Color(0xFFC7D5DE),
-        tagCream = Color(0xFFEFE3CB)
+        tagPeach = Color(0xFFEBC0A4),
+        tagPink = Color(0xFFDFC9D8),
+        tagSage = Color(0xFFBFD3BC),
+        tagLavender = Color(0xFFD3C9DD),
+        tagBlue = Color(0xFFC3D3DE),
+        tagCream = Color(0xFFF1E1C4)
     ),
     NanaThemeTemplate(
         id = "soft_minimalist",

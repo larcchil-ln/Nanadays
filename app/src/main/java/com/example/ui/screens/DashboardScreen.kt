@@ -271,42 +271,52 @@ fun DashboardScreen(
 
         // Quick modules
         item {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                QuickModuleTile(
-                    iconKind = NanaIconKind.JOURNAL,
-                    label = strings.t("Journal", "Jurnal"),
-                    tint = palette.tagPink,
-                    tag = "tile_journal",
-                    onClick = onNavigateJournal,
-                    modifier = Modifier.weight(1f)
-                )
-                QuickModuleTile(
-                    iconKind = NanaIconKind.NOTES,
-                    label = strings.t("Notes", "Catatan"),
-                    tint = palette.tagCream,
-                    tag = "tile_notes",
-                    onClick = onNavigateNotes,
-                    modifier = Modifier.weight(1f)
-                )
-                QuickModuleTile(
-                    iconKind = NanaIconKind.GOALS,
-                    label = strings.t("Goals", "Goals"),
-                    tint = palette.tagSage,
-                    tag = "tile_goals",
-                    onClick = onNavigateGoals,
-                    modifier = Modifier.weight(1f)
-                )
-                QuickModuleTile(
-                    iconKind = NanaIconKind.EXPLORE,
-                    label = strings.t("More", "Lainnya"),
-                    tint = palette.tagLavender,
-                    tag = "tile_explore",
-                    onClick = onOpenExplore,
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickModuleTile(
+                        iconKind = NanaIconKind.JOURNAL,
+                        label = strings.t("Journal", "Jurnal"),
+                        tint = palette.tagPink,
+                        tag = "tile_journal",
+                        onClick = onNavigateJournal,
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickModuleTile(
+                        iconKind = NanaIconKind.NOTES,
+                        label = strings.t("Notes", "Catatan"),
+                        tint = palette.tagSage,
+                        tag = "tile_notes",
+                        onClick = onNavigateNotes,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickModuleTile(
+                        iconKind = NanaIconKind.GOALS,
+                        label = strings.t("Goals", "Goals"),
+                        tint = palette.tagPeach,
+                        tag = "tile_goals",
+                        onClick = onNavigateGoals,
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickModuleTile(
+                        iconKind = NanaIconKind.EXPLORE,
+                        label = strings.t("More", "Lainnya"),
+                        tint = palette.tagCream,
+                        tag = "tile_explore",
+                        onClick = onOpenExplore,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 
@@ -943,7 +953,7 @@ private fun QuickActionButton(
     val palette = LocalNanaPalette.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(50),
         color = Color.Transparent,
         border = BorderStroke(1.dp, palette.outline),
         modifier = modifier
@@ -980,37 +990,56 @@ private fun QuickModuleTile(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalNanaPalette.current
+    val shape = RoundedCornerShape(28.dp)
     Surface(
         onClick = onClick,
-        shape = palette.cardShape(),
+        shape = shape,
         color = palette.surface,
-        border = BorderStroke(1.dp, palette.outline),
+        border = BorderStroke(1.dp, palette.outline.copy(alpha = 0.7f)),
+        shadowElevation = 1.dp,
         modifier = modifier.testTag(tag)
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .height(88.dp)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            tint.copy(alpha = 0.95f),
+                            tint.copy(alpha = 0.55f),
+                            palette.surface.copy(alpha = 0.55f)
+                        )
+                    )
+                )
         ) {
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(tint.copy(alpha = 0.32f)),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                NanaSvgIcon(kind = iconKind, size = 18.dp, tint = palette.onBackground, accentFill = tint)
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(palette.surface.copy(alpha = 0.75f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    NanaSvgIcon(kind = iconKind, size = 18.dp, tint = palette.onBackground, accentFill = tint)
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontFamily = FrauncesFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Medium,
-                color = palette.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
         }
     }
 }

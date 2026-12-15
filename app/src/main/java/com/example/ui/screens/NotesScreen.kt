@@ -293,11 +293,11 @@ private fun QuietFilterPill(
 ) {
     val palette = LocalNanaPalette.current
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(50),
         color = if (selected) palette.onBackground else palette.surface,
         border = if (selected) null else BorderStroke(1.dp, palette.outline),
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick)
     ) {
         Text(
@@ -305,7 +305,7 @@ private fun QuietFilterPill(
             style = if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
             color = if (selected) palette.surface else palette.onSurfaceMuted,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
     }
 }

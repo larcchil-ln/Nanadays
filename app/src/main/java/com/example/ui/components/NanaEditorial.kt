@@ -150,7 +150,7 @@ fun NanaSearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(50),
         textStyle = MaterialTheme.typography.bodyMedium,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = palette.surface,
@@ -167,8 +167,8 @@ fun NanaSearchField(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .border(1.dp, palette.outline, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, palette.outline, RoundedCornerShape(50))
     )
 }
 
@@ -307,8 +307,8 @@ fun NanaSoftIconBox(
     Box(
         modifier = modifier
             .size(size.dp)
-            .clip(RoundedCornerShape((size / 3).dp))
-            .background(tint.copy(alpha = if (palette.isDarkByDefault) 0.22f else 0.30f)),
+            .clip(RoundedCornerShape(50))
+            .background(tint.copy(alpha = if (palette.isDarkByDefault) 0.22f else 0.55f)),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size((size * 0.5f).dp))

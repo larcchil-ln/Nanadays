@@ -62,7 +62,7 @@ fun NanaDayTheme(
 
     val dynamicShapes = Shapes(
         extraSmall = RoundedCornerShape(10.dp),
-        small = RoundedCornerShape(12.dp),
+        small = if (resolvedTemplate.designStyle == ThemeDesignStyle.KAWAII_DREAM) RoundedCornerShape(50) else RoundedCornerShape(12.dp),
         medium = resolvedTemplate.cardShape(),
         large = RoundedCornerShape(resolvedTemplate.cardCornerDp + 4.dp),
         extraLarge = RoundedCornerShape(resolvedTemplate.cardCornerDp + 10.dp)
